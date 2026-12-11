@@ -151,9 +151,9 @@
     },
     g_blizzard(g, r) {        // 맵 전체 눈보라 — 발판 위면 피해 절반
       this.castText(g.name, '#ffffff');
-      const start = now(), until = start + g.durSec * 1000, snow = this.add.rectangle(640, 360, 1280, 720, 0xd8f6ff, 0.12).setScrollFactor(0).setDepth(29);
+      const start = now(), until = start + g.durSec * 1000, snow = this.add.rectangle(880, 360, 1760, 720, 0xd8f6ff, 0.12).setScrollFactor(0).setDepth(29);
       const tm = this.time.addEvent({ delay: 40, loop: true, callback: () => {
-        const s = this.add.image(U.rand(0, 1400), -10, 'fx_dot').setScrollFactor(0).setScale(U.rand(0.2, 0.5)).setAlpha(0.8).setDepth(29);
+        const s = this.add.image(U.rand(0, (BW.VW || 1280) + 120), -10, 'fx_dot').setScrollFactor(0).setScale(U.rand(0.2, 0.5)).setAlpha(0.8).setDepth(29);
         this.tweens.add({ targets: s, x: s.x - 260, y: 740, duration: U.rand(700, 1100), onComplete: () => s.destroy() });
       } });
       let tickAt = start + 1000, first = true;
@@ -166,7 +166,7 @@
     },
     g_curseFrost(g, r) {      // 저주 모드: 맵 전체 저주 — 그 순간 공중이면 회피
       this.castText(g.name, '#c58bff');
-      const txt = this.add.text(640, 300, '↑ 점프!', { fontFamily: FONT, fontSize: '42px', fontStyle: 'bold', color: '#e8d8ff', stroke: '#2a0040', strokeThickness: 8 }).setOrigin(0.5).setScrollFactor(0).setDepth(60);
+      const txt = this.add.text((BW.VW || 1280) / 2, 300, '↑ 점프!', { fontFamily: FONT, fontSize: '42px', fontStyle: 'bold', color: '#e8d8ff', stroke: '#2a0040', strokeThickness: 8 }).setOrigin(0.5).setScrollFactor(0).setDepth(60);
       this.tweens.add({ targets: txt, scale: 1.2, duration: 250, yoyo: true, repeat: 2 });
       this.time.delayedCall(g.warnSec * 1000, () => {
         txt.destroy();
@@ -223,7 +223,7 @@
         this.tweens.add({ targets: n, y: n.y - 120, x: n.x + U.rand(-120, 120), alpha: 0, duration: g.warnSec * 1000, onComplete: () => n.destroy() });
         notes.push(n);
       }
-      const txt = this.add.text(640, 300, '노래가 끝나면 ↑ 점프!', { fontFamily: FONT, fontSize: '34px', fontStyle: 'bold', color: '#ffd6f4', stroke: '#40002a', strokeThickness: 8 }).setOrigin(0.5).setScrollFactor(0).setDepth(60);
+      const txt = this.add.text((BW.VW || 1280) / 2, 300, '노래가 끝나면 ↑ 점프!', { fontFamily: FONT, fontSize: '34px', fontStyle: 'bold', color: '#ffd6f4', stroke: '#40002a', strokeThickness: 8 }).setOrigin(0.5).setScrollFactor(0).setDepth(60);
       this.time.delayedCall(g.warnSec * 1000, () => {
         txt.destroy();
         if (!this.raid || this.raid.ended) return;

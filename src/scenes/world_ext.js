@@ -227,8 +227,8 @@
           this.ringFx(p.x, p.y, 0xbfe9ff, pp.range / 60);
           this.mobs.forEach(m => { if (!m.dead && Math.abs(m.x - p.x) < pp.range) { m.slowUntil = t + pp.sec * 1000; m.slowPct = pp.slow; } });
         } else {
-          const cam = this.cameras.main, L = cam.scrollX, R = L + 1280;
-          const beam = this.add.rectangle(640, 360, 1280, 160, 0xff5a4e, 0.35).setScrollFactor(0).setDepth(44).setBlendMode(Phaser.BlendModes.ADD);
+          const cam = this.cameras.main, L = cam.scrollX, R = L + cam.width;
+          const beam = this.add.rectangle(880, 360, 1760, 160, 0xff5a4e, 0.35).setScrollFactor(0).setDepth(44).setBlendMode(Phaser.BlendModes.ADD);
           this.tweens.add({ targets: beam, alpha: 0, scaleY: 2, duration: 600, onComplete: () => beam.destroy() });
           this.floatText(this.pet.x, this.pet.y - 40, '고대의 숨결!', '#ff8a6a', 22);
           this.mobs.forEach(m => { if (!m.dead && m.x > L && m.x < R) this.damageMob(m, 0, { flat: this.der.statAtk * pp.dmg, noProc: true }); });
@@ -244,23 +244,23 @@
       const p = this.player, col = c.paid ? 0xff4dd2 : 0xffb43d, col2 = c.paid ? 0x9a7aff : 0xffe08a;
       const fx = this.libFx = { objs: [] };
       const add = o => { fx.objs.push(o); return o; };
-      const ov = add(this.add.rectangle(640, 360, 1280, 720, col, 0.06).setScrollFactor(0).setDepth(30).setBlendMode(Phaser.BlendModes.ADD));
+      const ov = add(this.add.rectangle(880, 360, 1760, 720, col, 0.06).setScrollFactor(0).setDepth(30).setBlendMode(Phaser.BlendModes.ADD));
       this.tweens.add({ targets: ov, alpha: 0.16, duration: 520, yoyo: true, repeat: -1 });
       // 화면 테두리 빛 (네 귀퉁이 큰 빛무리)
-      [[0, 0], [1280, 0], [0, 720], [1280, 720]].forEach(([x, y]) => {
+      [[0, 0], [(BW.VW || 1280), 0], [0, 720], [(BW.VW || 1280), 720]].forEach(([x, y]) => {
         const g = add(this.add.image(x, y, 'fx_glow').setScrollFactor(0).setScale(5).setTint(col).setAlpha(0.45).setDepth(30).setBlendMode(Phaser.BlendModes.ADD));
         this.tweens.add({ targets: g, alpha: 0.2, duration: 700, yoyo: true, repeat: -1 });
       });
       fx.aura = add(this.add.image(p.x, p.y, 'fx_glow').setTint(col).setScale(1.9).setAlpha(0.5).setDepth(9).setBlendMode(Phaser.BlendModes.ADD));
       fx.timer = this.time.addEvent({ delay: 60, loop: true, callback: () => {
-        const x = U.rand(0, 1280), s = this.add.image(x, 740, 'fx_dot').setScrollFactor(0).setTint(Math.random() < 0.5 ? col : col2).setScale(0.25, U.rand(2.5, 5)).setAlpha(0.8).setDepth(31).setBlendMode(Phaser.BlendModes.ADD);
+        const x = U.rand(0, (BW.VW || 1280)), s = this.add.image(x, 740, 'fx_dot').setScrollFactor(0).setTint(Math.random() < 0.5 ? col : col2).setScale(0.25, U.rand(2.5, 5)).setAlpha(0.8).setDepth(31).setBlendMode(Phaser.BlendModes.ADD);
         this.tweens.add({ targets: s, y: U.rand(-40, 200), alpha: 0, duration: U.rand(500, 900), onComplete: () => s.destroy() });
       } });
       if (!resume) {
         this.cameras.main.flash(380, c.paid ? 255 : 255, c.paid ? 120 : 200, c.paid ? 220 : 90);
         this.cameras.main.shake(260, 0.006);
         for (let i = 0; i < 3; i++) this.time.delayedCall(i * 140, () => this.ringFx(p.x, p.y, col, 2.5 + i));
-        const big = this.add.text(640, 250, c.paid ? '해방 강화!' : '해 방 !', { fontFamily: FONT, fontSize: '64px', fontStyle: 'bold', color: c.paid ? '#ffd6f4' : '#fff0c0', stroke: c.paid ? '#4a0a40' : '#4a2a00', strokeThickness: 10 }).setOrigin(0.5).setScrollFactor(0).setDepth(60).setScale(0.6);
+        const big = this.add.text((BW.VW || 1280) / 2, 250, c.paid ? '해방 강화!' : '해 방 !', { fontFamily: FONT, fontSize: '64px', fontStyle: 'bold', color: c.paid ? '#ffd6f4' : '#fff0c0', stroke: c.paid ? '#4a0a40' : '#4a2a00', strokeThickness: 10 }).setOrigin(0.5).setScrollFactor(0).setDepth(60).setScale(0.6);
         this.tweens.add({ targets: big, scale: 1.1, duration: 220, ease: 'Back.easeOut', yoyo: false, onComplete: () => this.tweens.add({ targets: big, alpha: 0, y: 220, delay: 600, duration: 400, onComplete: () => big.destroy() }) });
         SND('v_powerup'); SND('gong');
       }

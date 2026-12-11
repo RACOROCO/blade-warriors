@@ -105,13 +105,13 @@
         gr.addColorStop(0, M.sky[0]); gr.addColorStop(1, M.sky[1]);
         ctx.fillStyle = gr; ctx.fillRect(0, 0, 4, 720); tex.refresh();
       }
-      this.add.image(640, 360, key).setDisplaySize(1280, 720).setScrollFactor(0).setDepth(-100);
+      this.add.image(880, 360, key).setDisplaySize(1760, 720).setScrollFactor(0).setDepth(-100);   // 휴대폰 넓은 화면(최대 1760)까지 덮기
       const rnd = new Phaser.Math.RandomDataGenerator([this.mapId]);
       const sky1 = U.hex(M.sky[1]), sh = BW.tex.shade;
 
       // 반짝이는 점 (별 / 포자 / 먼지)
       for (let i = 0; i < 40; i++) {
-        const d = this.add.image(rnd.between(0, 1280), rnd.between(20, 420), 'fx_dot').setScrollFactor(0.05).setDepth(-95)
+        const d = this.add.image(rnd.between(0, 1760), rnd.between(20, 420), 'fx_dot').setScrollFactor(0.05).setDepth(-95)
           .setScale(rnd.realInRange(0.15, 0.4)).setAlpha(rnd.realInRange(0.2, 0.7)).setTint(U.hex(M.groundTop));
         this.tweens.add({ targets: d, alpha: 0.1, duration: rnd.between(1200, 2600), yoyo: true, repeat: -1, delay: rnd.between(0, 2000) });
       }

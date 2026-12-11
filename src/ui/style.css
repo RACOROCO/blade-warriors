@@ -748,3 +748,37 @@ body.touch-on .mapsum { max-height: 150px; }
 .dsk button { display: inline-flex; align-items: center; gap: 6px; }
 .dsk .dsk-pv { display: inline-flex; gap: 1px; align-items: flex-end; }
 .dsk .dsk-pv img { height: 16px; image-rendering: pixelated; }
+
+/* =============================================================
+   2026-12-11 (DIR-015) 휴대폰 보정 — main.js가 --mz(HUD 배율) · --wz(창 배율)를, touch.js가 --ts(버튼 배율) · --ta(투명도)를 넣는다
+   (scale 속성은 기존 transform(가운데 정렬 등)과 따로 계산돼서 겹쳐 써도 위치가 틀어지지 않는다)
+   ============================================================= */
+body.mob .hud-tl { scale: var(--mz, 1); transform-origin: 0 0; }
+body.mob .hud-tc { scale: var(--mz, 1); transform-origin: 0 0; }          /* translateX(-50%)와 함께 쓰면 기준점 0 0이어야 가운데 유지 */
+body.mob .hud-tr { scale: var(--mz, 1); transform-origin: 100% 0; }
+body.mob .hud-bottom { right: auto; width: calc((100% - 16px) / var(--mz, 1)); scale: var(--mz, 1); transform-origin: 0 100%; }
+body.mob .expbar span { font-size: 13px; }
+body.mob .win { scale: var(--wz, 1); transform-origin: 0 0; }
+body.mob .w-inven, body.mob .w-perk, body.mob .w-lib { transform-origin: 100% 0; }
+body.mob #toasts { scale: var(--mz, 1); transform-origin: 0 100%; }
+body.mob #banner { scale: var(--mz, 1); transform-origin: 0 0; }
+/* 터치 버튼: 크기 배율 · 투명도 (누르는 동안은 진하게) */
+#touch .pad { scale: var(--ts, 1); transform-origin: 0 100%; }
+#touch .pad, #touch .tb { opacity: var(--ta, .75); }
+#touch .pad.on, #touch .tb.on { opacity: max(var(--ta, .75), .85); }
+#touch .tb { font-size: calc(18px * var(--ts, 1)); }
+#touch .tb.big { font-size: calc(22px * var(--ts, 1)); }
+#touch .tb.hp, #touch .tb.mp, #touch .tb.mv, #touch .tb.lib { font-size: calc(15px * var(--ts, 1)); }
+/* 계정 로그인 창 (DIR-015) */
+.w-cloud { left: 50%; top: 110px; transform: translateX(-50%); width: 520px; z-index: 60; }
+.cl-p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.6; color: var(--ice); }
+.cl-p.dim, .w-cloud .dim { color: var(--dim); }
+.cl-row { display: grid; grid-template-columns: 70px 1fr auto; gap: 8px; align-items: center; padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 8px; background: rgba(127, 227, 255, .05); font-size: 13px; }
+.cl-row b { color: var(--sky); } .cl-row small { color: var(--dim); font-family: var(--mono); }
+.cl-warn { margin: 8px 0; padding: 10px; border: 1px solid var(--gold); border-radius: 8px; color: #fff0c0; font-size: 13px; background: rgba(255, 211, 77, .08); }
+.cl-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.cl-msg { margin-top: 10px; font-size: 12.5px; color: var(--gold); }
+/* 메뉴에 줄(투명도 · 계정)이 늘어 폭 확대 / 터치 모드에서는 키보드 키 알리미가 버튼을 가려서 숨김 (휴대폰엔 키보드가 없음) */
+.w-menu { width: 430px; }
+.w-menu .vol button { white-space: nowrap; }
+body.touch-on .hud-tr .kg { display: none; }

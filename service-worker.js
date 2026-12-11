@@ -1,6 +1,6 @@
 // service-worker.js — 앱 설치(PWA) 오프라인 캐시 · tools/build_pwa.py가 자동으로 만든다 (직접 고치지 말 것)
 // 캐시 이름이 바뀌면(게임 파일이 바뀌면) 휴대폰 앱이 새 버전을 받고 옛 캐시를 지운다
-const CACHE_NAME = 'bw-4efe1b5a34';
+const CACHE_NAME = 'bw-c2b5fa5920';
 const FILES = [
 "./",
 "./index.html",
@@ -32,6 +32,7 @@ const FILES = [
 "./src/data/platform.js",
 "./src/data/graphics.js",
 "./src/data/worlds.js",
+"./src/data/cloud.js",
 "./src/systems/devpatch.js",
 "./src/systems/crypto.js",
 "./src/systems/store.js",
@@ -55,6 +56,7 @@ const FILES = [
 "./src/ui/worldmap.js",
 "./src/ui/touch.js",
 "./src/ui/select.js",
+"./src/ui/cloud.js",
 "./src/scenes/textures.js",
 "./src/scenes/title.js",
 "./src/scenes/world.js",

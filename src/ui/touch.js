@@ -6,6 +6,8 @@
 (function () {
   const ui = BW.ui, input = () => BW.sys.input;
   const PREF = 'bw_touch';   // 기기별 설정 (캐릭터와 무관)
+  const PREF_A = 'bw_touch_alpha';   // 버튼 투명도 (기기별)
+  const MB = () => BW.data.balance.mobile;
   // [행동, 글자, 오른쪽 px, 아래 px, 크기 px, 종류]
   const BTNS = [
     ['attack', '공격', 46, 96, 126, 'big'],
@@ -30,9 +32,12 @@
 
   function build() {
     const box = document.getElementById('touch');
-    box.innerHTML = `<div class="pad" id="pad"><div class="pad-ring"></div><div class="pad-knob" id="knob"></div>
+    // 2026-12-11 (DIR-015): 손가락 크기에 맞게 패드·버튼을 touchScale(1.2)배로 — 위치(오른쪽·아래 여백)도 같은 비율
+    const k = MB().touchScale || 1;
+    box.style.setProperty('--ts', k);
+    box.innerHTML = `<div class="pad" id="pad" style="bottom:${Math.round(92 * k)}px"><div class="pad-ring"></div><div class="pad-knob" id="knob"></div>
       <span class="pl">◀</span><span class="pr">▶</span><span class="pu">▲</span><span class="pd">▼</span></div>` +
-      BTNS.map(([act, label, r, b, s, cls]) => `<button class="tb ${cls}" data-t="${act}" style="right:${r}px;bottom:${b}px;width:${s}px;height:${s}px">${label}</button>`).join('');
+      BTNS.map(([act, label, r, b, s, cls]) => `<button class="tb ${cls}" data-t="${act}" style="right:${Math.round(r * k)}px;bottom:${Math.round(b * k)}px;width:${Math.round(s * k)}px;height:${Math.round(s * k)}px">${label}</button>`).join('');
     // 행동 버튼
     box.querySelectorAll('.tb').forEach(el => {
       const act = el.dataset.t;
@@ -70,9 +75,14 @@
       const hudOn = !document.getElementById('hud').classList.contains('hidden');
       const on = enabled() && hudOn;
       if (on && !built) build();
+      ui.touch.applyAlpha();
       box.classList.toggle('hidden', !on);
       document.body.classList.toggle('touch-on', on);
     },
-    toggle() { localStorage.setItem(PREF, enabled() ? '0' : '1'); ui.touch.refresh(); }
+    toggle() { localStorage.setItem(PREF, enabled() ? '0' : '1'); ui.touch.refresh(); },
+    // 버튼 투명도: 메뉴(Esc)에서 고름, 기기마다 따로 저장
+    alpha() { const v = parseFloat(localStorage.getItem(PREF_A)); return isNaN(v) ? MB().touchAlphaDefault : v; },
+    setAlpha(v) { localStorage.setItem(PREF_A, String(v)); ui.touch.applyAlpha(); },
+    applyAlpha() { const box = document.getElementById('touch'); if (box) box.style.setProperty('--ta', ui.touch.alpha()); }
   };
 })();

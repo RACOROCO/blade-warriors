@@ -83,6 +83,13 @@ BW.data.balance = {
   "pet": { "trailSec": 0.1, "teleportDist": 600, "followGap": 70 },
 // 보스 원정: 사망·시간 초과 = 실패 → 마을. 하루 입장 횟수는 bosses.js
   "raid": { "returnDelaySec": 6, "debuffIconMax": 5 },
+// 휴대폰 화면 (2026-12-11 DIR-015) — 터치 기기에서만 적용, PC는 그대로 1280×720
+//   maxWidth   : 가로가 긴 폰(20:9 등)은 게임 화면 폭을 넓혀 좌우 검은 여백을 없앤다 (가장 좁은 맵 1800px보다 작게)
+//   uiScale    : 글씨·HUD 확대 배율 (화면 폭 wideFrom 이상) / uiScaleNarrow : 그보다 좁은 화면(16:9 태블릿)
+//   winScale   : 창(가방·스탯·특전 …) 확대 배율 · touchScale : 이동 패드·버튼 크기 배율
+//   touchAlpha : 터치 버튼 투명도 선택지 [이름, 불투명도] — 메뉴(Esc)에서 고른다, 기본값은 touchAlphaDefault
+  "mobile": { "maxWidth": 1760, "wideFrom": 1480, "uiScale": 1.2, "uiScaleNarrow": 1.1, "winScale": 1.1, "touchScale": 1.2,
+    "touchAlpha": [["진하게", 1], ["보통", 0.75], ["연하게", 0.5], ["흐리게", 0.3]], "touchAlphaDefault": 0.75 },
 // 마을 귀환 포털: 모든 사냥터 왼쪽 위에 자동 배치 (steps = 올라가는 발판 [x, 윗면y, 너비], 포털은 마지막 발판 위)
 //   땅(y 640) → 528 → 420 → 312 : 한 칸 108~112px = 점프 한 번(136px)으로 오를 수 있는 높이
   "homePortal": { "to": "village", "toX": 1100, "label": "⌂ 마을 귀환", "steps": [ [190, 528, 120], [60, 420, 120], [170, 312, 170] ], "x": 255 }

@@ -42,7 +42,7 @@
       <div class="slots">${cards}</div>
       ${act}
       <div class="sel-msg">${esc(msg)}</div>
-      <div class="sel-foot">PC: ← → 슬롯 선택 · Enter 시작 &nbsp;|&nbsp; 진행 상황은 이 브라우저에 자동 저장됩니다 &nbsp;|&nbsp; <button class="lnk" data-a="import">다른 기기의 저장 코드 불러오기</button></div>
+      <div class="sel-foot">PC: ← → 슬롯 선택 · Enter 시작 &nbsp;|&nbsp; 진행 상황은 이 브라우저에 자동 저장됩니다 &nbsp;|&nbsp; <button class="lnk" data-a="import">다른 기기의 저장 코드 불러오기</button> &nbsp;|&nbsp; <button class="lnk" data-a="cloud">☁ 계정 로그인 (PC·휴대폰 같은 진행)</button></div>
     </div>`;
     BW.bus.emit('preview', cur ? cur.job : job);
     const nm = box().querySelector('#nm');
@@ -84,6 +84,7 @@
     if (a === 'slot') { const i = +b.dataset.i; if (i !== sel) { sel = i; confirmDel = false; msg = ''; render(); } }
     if (a === 'job') { job = b.dataset.j; render(); const nm = box().querySelector('#nm'); nm && nm.focus(); }
     if (a === 'create') create();
+    if (a === 'cloud') ui.open('cloud');
     if (a === 'import') {
       const c = prompt('다른 기기에서 만든 저장 코드(BW1:...)를 붙여 넣으세요.\n지금 이 기기의 저장은 자동 백업된 뒤 교체됩니다.');
       if (c) {

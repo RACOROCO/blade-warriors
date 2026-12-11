@@ -117,7 +117,7 @@
     fxFlash(a, col) {
       if (!a || !FXD().flash) return;
       const c = Phaser.Display.Color.IntegerToColor(col || 0xffffff);
-      const r = this.add.rectangle(640, 360, 1280, 720, c.color, a).setScrollFactor(0).setDepth(60).setBlendMode(ADD());
+      const r = this.add.rectangle(880, 360, 1760, 720, c.color, a).setScrollFactor(0).setDepth(60).setBlendMode(ADD());
       this.tweens.add({ targets: r, alpha: 0, duration: 220, onComplete: () => r.destroy() });
     },
     // 번개 한 줄기 (위에서 x,y로) — 바깥 번짐 + 색 + 흰 중심 3겹, 곁가지 2개

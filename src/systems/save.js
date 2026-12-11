@@ -152,6 +152,11 @@
       return writeAll(d) ? '' : '저장 공간이 부족합니다';
     },
     remove(slot) { const d = readAll(); d.slots[slot] = null; writeAll(d); },
+    // 이 기기 저장 요약 (저장하지 않고 읽기만) — 클라우드 저장 비교용
+    summary() {
+      const sl = readAll().slots.filter(Boolean);
+      return { localT: Math.max(0, ...sl.map(s => (s.record && s.record.lastSeen) || 0)), chars: sl.map(s => `${s.name} Lv${s.lv}`) };
+    },
     // 현재 플레이 중인 캐릭터 저장
     persist() {
       if (!BW.state || BW.slot < 0) return;

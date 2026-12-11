@@ -69,7 +69,7 @@
     g.fillStyle = 'rgba(4,16,32,.85)'; g.fillRect(0, 0, W, H);
     // 카메라에 보이는 범위
     const cam = w.cameras.main;
-    g.strokeStyle = 'rgba(127,227,255,.35)'; g.lineWidth = 1; g.strokeRect(cam.scrollX * sx + 0.5, MH > 720 ? Y(cam.scrollY) + 0.5 : 0.5, 1280 * sx, MH > 720 ? 650 * sy : H - 1);
+    g.strokeStyle = 'rgba(127,227,255,.35)'; g.lineWidth = 1; g.strokeRect(cam.scrollX * sx + 0.5, MH > 720 ? Y(cam.scrollY) + 0.5 : 0.5, cam.width * sx, MH > 720 ? 650 * sy : H - 1);
     // 땅 · 발판
     g.fillStyle = M.groundTop; g.fillRect(0, Y(640), W, 2);
     g.fillStyle = 'rgba(216,246,255,.75)';
