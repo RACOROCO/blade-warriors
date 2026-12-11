@@ -1,0 +1,89 @@
+// =============================================================
+// balance.js — 성장 곡선, 데미지 공식, 물리, 경제의 기본 숫자
+// 규칙: 이 파일의 { } 안은 JSON 형식 (큰따옴표, 마지막 쉼표 금지)
+//       주석은 줄 맨 앞의 // 로만 쓴다 → 대시보드 도감이 이 파일을 자동으로 읽기 때문
+// =============================================================
+BW.data.balance = {
+// 다음 레벨까지 필요 EXP = floor((base × Lv^pow + add) × 조정계수)
+// 조정계수 scale = [레벨, 배율] 기준점 — 기준점 사이는 직선으로 이어서 계산 (2026-12-09 DIR-006 "레벨업이 너무 쉬움")
+//   Lv 1~5 = ×1 (튜토리얼 첫 5분 성장 쾌감 유지) → Lv 10 ×3 → Lv 20 ×5.5 → Lv 30 ×8.5 → Lv 45 ×11 → Lv 60 ×13 → Lv 120 ×20
+//   결과(적정 사냥터 일반 몬스터 기준 레벨업 처치 수): Lv 10 약 22마리 · Lv 20 약 60 · Lv 30 약 125 · Lv 50 약 190 · Lv 59 약 260
+//   이미 키운 캐릭터: 레벨은 그대로, 현재 레벨 안의 진행률(%)만 유지한 채 새 곡선으로 옮김 (save.js migrate SAVE_VER 4)
+  "exp": { "base": 10, "pow": 1.5, "add": 5, "scale": [ [1, 1], [5, 1], [10, 3], [20, 5.5], [30, 8.5], [45, 11], [60, 13], [120, 20] ] },
+// 실험 빌드 레벨 상한 (최종 120. 지금은 콘텐츠가 있는 곳까지만 — 2026-12-08 사냥터 Lv 60까지 확장)
+  "levelCap": 60,
+// 지금 열려 있는 전직 단계 (1 = 1차까지. 2차 전직 스킬을 만들면 2로)
+  "maxAdvTier": 1,
+  "statPerLevel": 5,
+  "spPerLevel": 1,
+  "spPerLevelAdvanced": 3,
+// 자동 분배 비율 (주스탯 : 부스탯)
+  "autoRatio": [4, 1],
+// 공격력 = 주스탯×main + 부스탯×sub + 장비 공격력
+  "atk": { "main": 1.2, "sub": 0.3 },
+  "damageRandom": [0.9, 1.1],
+  "critBase": 0.05,
+  "critPerLuk": 0.002,
+  "critMult": 1.5,
+// 힘 1당 최대 HP, 지능 1당 최대 MP 보너스
+  "hpPerStr": 1,
+  "mpPerInt": 1.5,
+// 방어력 감소: 받는 피해 = 몬스터 공격 × (1 - 방어/(방어+defK))
+  "defK": 60,
+// 몬스터 처치 후 다시 생기는 시간(초)
+  "respawnSec": 5,
+// 사망 시 잃는 EXP 비율 (초보자 배려로 0)
+  "deathExpLoss": 0,
+// 5초마다 자연 회복 (최대치의 %)
+  "regenPct": { "hp": 0.03, "mp": 0.04 },
+  "regenEverySec": 5,
+// 물리 (픽셀/초)
+  "physics": { "gravity": 1500, "speed": 230, "jump": 640, "invulnMs": 900, "knockback": 220 },
+  "pickupRange": 70,
+  "interactRange": 90,
+  "inventorySize": 24,
+  "autoSaveSec": 10,
+// 상점에 되팔 때 가격 비율
+  "sellRatio": 0.4,
+// 내 직업 장비가 떨어질 확률
+  "jobDropBias": 0.7,
+// 레벨 차이 EXP 보정: 몬스터가 나보다 이만큼 이상 낮으면 EXP 감소
+  "expPenaltyGap": 5,
+  "expPenaltyMult": 0.5,
+// 치명타 데미지 기본값(%) — 예전 critMult 1.5와 같은 값 (1 + 50%)
+  "critDmgBase": 50,
+// 능력치 상한 (이동속도 140%, 점프력 123%, 방어율 무시 90%, 넉백 저항 100%)
+  "caps": { "speed": 1.4, "jump": 1.23, "ignoreDef": 0.9, "stance": 1 },
+// 공격 속도 1단계당 스킬 딜레이 감소 비율
+  "atkSpeedCdStep": 0.03,
+// 전투력 공식 가중치 (character-stats-spec.md 4장)
+// 공격지표 = 공격력 × (1+데미지%+보스%) × (1−refBossDefRate×(1−방무)) × (1+치확×치뎀) × (1+최종뎀) × (1+공속×atkSpeedStep)
+// 생존지표 = HP × (1 + 방어/(방어+defK)) + MP × mpWeight · 전투력 = 공격지표×atkWeight + 생존지표×survWeight
+  "combatPower": { "refBossDefRate": 0.30, "atkSpeedStep": 0.05, "defK": 100, "mpWeight": 0.1, "atkWeight": 10, "survWeight": 0.5 },
+// ---- 2026-12-08 DIR-005 ----
+// 몬스터 추적: 서로 피해를 주고받지 않은 채 forgetSec초가 지나면 추적을 풀고, calmSec초 동안은 다시 쫓아오지 않는다
+  "aggro": { "forgetSec": 3, "calmSec": 4, "sightX": 380, "sightY": 170 },
+// 마을귀환서: 모든 몬스터가 dropChance 확률로 떨어뜨림 (상점에서도 판매)
+  "returnScroll": { "item": "scroll_home", "dropChance": 0.01 },
+// 해방 게이지(0~100): 일반 맵은 처치 1마리당 gainPerKill (적정 사냥터 약 5분 ≈ 분당 16마리 × 5 = 80마리 → 100%)
+//   나보다 lowLvGap 이상 낮은 몬스터는 lowLvMult배 · 보스전은 보스 HP 1%를 깎을 때마다 bossGainPerHpPct
+// bank · account(입금 계좌)는 여기 비워 두고 src/private/account.js(GitHub에 올라가지 않는 파일)에서 채운다 (2026-12-11 GitHub 공개 대비)
+// 일반 해방: durationSec초 동안 stats 추가 / 해방 강화(유료 1개월): paid 값으로 대체 (critFix = 치명타 확률 100% 고정)
+  "liberation": {
+    "gainPerKill": 1.25, "lowLvGap": 5, "lowLvMult": 0.3, "bossGainPerHpPct": 2.5,
+    "durationSec": 30, "stats": { "critRate": 30, "finalDmgPct": 30 },
+    "paid": { "durationSec": 60, "critFix": true, "stats": { "finalDmgPct": 150, "bossDmgPct": 25 } },
+    "price": "3,900원 / 1개월", "bank": "", "account": "", "payNote": "입금 확인 후 다음 업데이트에서 지급됩니다 (입금자명 = 캐릭터 이름)"
+  },
+// 이동기 공통: 방향키를 doubleTapMs 안에 두 번 누르면 대시 · 공중에서 ↑ 한 번 더 = 2단 점프 (직업별 수치는 skills.js의 move)
+// skyHeadroom: 높은 맵(1080px)에서 맵 꼭대기 위로 비워 두는 하늘 높이(px) — 꼭대기 층에서 2단 점프·텔레포트해도 천장에 막히거나 화면 밖으로 사라지지 않게 (T43, 2026-12-11)
+// teleTopMargin: 위로 텔레포트가 하늘 끝에서 이만큼 아래에서 멈춘다
+  "movement": { "doubleTapMs": 260, "dashMs": 170, "invulnMs": 200, "skyHeadroom": 240, "teleTopMargin": 60 },
+// 펫: trailSec마다 캐릭터 위치를 기록해 그 길을 따라온다 · teleportDist 이상 멀어지면 순간이동
+  "pet": { "trailSec": 0.1, "teleportDist": 600, "followGap": 70 },
+// 보스 원정: 사망·시간 초과 = 실패 → 마을. 하루 입장 횟수는 bosses.js
+  "raid": { "returnDelaySec": 6, "debuffIconMax": 5 },
+// 마을 귀환 포털: 모든 사냥터 왼쪽 위에 자동 배치 (steps = 올라가는 발판 [x, 윗면y, 너비], 포털은 마지막 발판 위)
+//   땅(y 640) → 528 → 420 → 312 : 한 칸 108~112px = 점프 한 번(136px)으로 오를 수 있는 높이
+  "homePortal": { "to": "village", "toX": 1100, "label": "⌂ 마을 귀환", "steps": [ [190, 528, 120], [60, 420, 120], [170, 312, 170] ], "x": 255 }
+};

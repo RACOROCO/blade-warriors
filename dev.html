@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>블레이드 워리어스 · 마스터 개발자 페이지</title>
+<!-- 게임과 같은 화면 디자인 파일을 그대로 쓴다 → UI 미리보기가 실제 게임과 똑같다 -->
+<link rel="stylesheet" href="src/ui/style.css">
+<link rel="stylesheet" href="src/dev/dev.css">
+</head>
+<body class="dev">
+<!--
+  마스터 개발자 페이지 — 게임에 들어가지 않고 UI · 맵 · 몬스터 · 장비 · 경험치 · 스킬 수치를 보는 곳
+  "항상 게임과 연동": 아래에서 게임의 실제 파일(src/data, src/systems, src/ui)을 그대로 읽는다.
+  → 게임 파일이 바뀌면 이 페이지를 새로고침(F5)만 하면 최신 상태가 된다. (복사본이 없다)
+  ※ index.html에 새 스크립트를 추가하면 이 목록에도 같이 추가할 것
+-->
+<div id="dev-root"></div>
+<div id="sprite-host" style="position:absolute;left:-9999px;top:0;width:64px;height:64px;overflow:hidden"></div>
+
+<script src="vendor/phaser.min.js"></script>
+<script src="src/bw.js"></script>
+
+<script src="src/data/balance.js"></script>
+<script src="src/data/jobs.js"></script>
+<script src="src/data/skills.js"></script>
+<script src="src/data/skillfx.js"></script>
+<script src="src/data/items.js"></script>
+<script src="src/data/monsters.js"></script>
+<script src="src/data/maps.js"></script>
+<script src="src/data/shop.js"></script>
+<script src="src/data/keys.js"></script>
+<script src="src/data/quests.js"></script>
+<script src="src/data/dialogs.js"></script>
+<script src="src/data/audio.js"></script>
+<script src="src/data/statDefs.js"></script>
+<script src="src/data/perks.js"></script>
+<script src="src/data/pets.js"></script>
+<script src="src/data/bosses.js"></script>
+<script src="src/data/medals.js"></script>
+<script src="src/data/idle.js"></script>
+<script src="src/data/platform.js"></script>
+<script src="src/data/graphics.js"></script>
+<script src="src/data/worlds.js"></script>
+
+<script>
+// 개발자 페이지는 키보드로 게임을 조작하지 않는다 → 입력 시스템 대신 '키 이름'만 알려 주는 대역
+BW.sys.input = {
+  isDown: () => false, justPressed: () => false, press() {}, release() {}, endFrame() {}, clear() {},
+  keyName(act) { const kb = (BW.state && BW.state.keybinds) || BW.data.keys.defaults; const c = kb[act] || ''; return BW.data.keys.names[c] || c.replace(/^Key/, '').replace(/^Digit/, ''); }
+};
+// 미리보기 창의 '캐릭터 선택으로' 같은 버튼이 게임 엔진을 찾다가 멈추지 않게 하는 대역
+BW.game = { scene: { stop() {}, start() {}, getScene() { return null; } } };
+</script>
+<script src="src/systems/crypto.js"></script>
+<script src="src/systems/store.js"></script>
+<script src="src/systems/save.js"></script>
+<script src="src/systems/character.js"></script>
+<script src="src/systems/inventory.js"></script>
+<script src="src/systems/quest.js"></script>
+<script src="src/systems/audio.js"></script>
+<script src="src/systems/perks.js"></script>
+<script src="src/systems/effects.js"></script>
+<script src="src/systems/pets.js"></script>
+<script src="src/systems/raid.js"></script>
+<script src="src/systems/medals.js"></script>
+<script src="src/systems/idle.js"></script>
+
+<script src="src/ui/icons.js"></script>
+<script src="src/ui/ui.js"></script>
+<script src="src/ui/windows.js"></script>
+<script src="src/ui/windows2.js"></script>
+<script src="src/ui/hud2.js"></script>
+<script src="src/ui/worldmap.js"></script>
+<script src="src/scenes/textures.js"></script>
+
+<!-- 개발자 전용: 잠긴 비밀 정보 → 잠금 화면 → 보스 시뮬레이터 → 페이지 (모바일 빌드에는 들어가지 않는다) -->
+<script src="src/dev/secrets.js"></script>
+<script src="src/dev/devlock.js"></script>
+<script src="src/dev/bosssim.js"></script>
+<script src="src/dev/dev.js"></script>
+</body>
+</html>

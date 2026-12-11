@@ -1,0 +1,50 @@
+// =============================================================
+// skillfx.js — 스킬 이펙트 연출 (DIR-011, 2026-12-10)
+// 규칙: { } 안은 JSON 형식 · 주석은 줄 맨 앞 // 만
+// 그림은 scenes/world_fx.js가 코드로 만든 빛 텍스처(번짐 · 초승달 베기 · 별빛 · 마법진 · 광선)를 겹쳐서 만든다 → 외부 그림 파일 없음
+// quality : 입자 수 배율 (휴대폰이 느리면 0.5)
+// shake   : 화면 흔들림 켜기 / flash: 번쩍임 켜기
+// jobs.<직업>: c1 주 색 · c2 보조 색 · core 중심(가장 밝은) 색
+// skills.<스킬ID>
+//   cast  : 쓸 때 연출 — slash(베기) whirl(회오리 베기) buffShield buffRune buffReticle buffFlame buffWind
+//           lightning(마법진 + 번개) tornado(회전 돌풍) uppercut(올려치기 화염) punch(충격파 주먹) smoke(그림자 연기) muzzle(발사 섬광)
+//   size  : 크기 배율 · double: 베기 두 겹 · streak: 속도선
+//   proj  : 투사체 장식 — orb(마력구) arrow(화살) wave(충격파) star(표창) · trail: 꼬리 단계 1~3 · spin: 회전
+//   beam  : 쏠 때 사거리 전체에 빛줄기 · charge: 쏘기 전 모으는 빛 · shadow: 잔상
+//   hit   : 맞을 때 — spark(불꽃) impact(강타) nova(마력 폭발) shock(감전) sparkGold(금빛) shadow(그림자 폭발)
+//   shake : 화면 흔들림 세기 (0.002 약 ~ 0.008 강) · flash: 번쩍임 세기 (0~0.4)
+// =============================================================
+BW.data.skillfx = {
+  "quality": 1,
+  "shake": true,
+  "flash": true,
+  "jobs": {
+    "warrior": { "c1": "#ffc94a", "c2": "#ff6a2a", "core": "#fff8e0" },
+    "mage": { "c1": "#a98bff", "c2": "#4fd8ff", "core": "#f4eeff" },
+    "archer": { "c1": "#6dffb4", "c2": "#2fc8ff", "core": "#effff6" },
+    "pirate": { "c1": "#ffae42", "c2": "#ff4a2a", "core": "#fff1d6" },
+    "thief": { "c1": "#d27bff", "c2": "#6a3aff", "core": "#fbefff" }
+  },
+  "skills": {
+    "w_basic": { "cast": "slash", "size": 1, "hit": "spark" },
+    "w_power": { "cast": "slash", "size": 1.45, "double": true, "streak": true, "hit": "impact", "shake": 0.004 },
+    "w_iron": { "cast": "buffShield" },
+    "w_storm": { "cast": "whirl", "size": 1.6, "streak": true, "hit": "impact", "shake": 0.006 },
+    "m_basic": { "cast": "muzzle", "proj": "orb", "trail": 1, "hit": "nova" },
+    "m_energy": { "cast": "muzzle", "proj": "orb", "size": 1.35, "trail": 2, "hit": "nova", "shake": 0.002 },
+    "m_guard": { "cast": "buffRune" },
+    "m_arc": { "cast": "lightning", "hit": "shock", "flash": 0.22, "shake": 0.006 },
+    "a_basic": { "cast": "muzzle", "proj": "arrow", "trail": 1, "hit": "spark" },
+    "a_double": { "cast": "muzzle", "proj": "arrow", "trail": 2, "hit": "spark" },
+    "a_focus": { "cast": "buffReticle" },
+    "a_pierce": { "cast": "muzzle", "proj": "arrow", "size": 1.5, "trail": 3, "beam": true, "charge": true, "hit": "impact", "shake": 0.004 },
+    "p_basic": { "cast": "punch", "proj": "wave", "trail": 1, "hit": "impact" },
+    "p_dash": { "cast": "uppercut", "hit": "impact", "shake": 0.005 },
+    "p_buff": { "cast": "buffFlame" },
+    "p_tornado": { "cast": "tornado", "size": 1.2, "hit": "impact", "shake": 0.005 },
+    "t_basic": { "cast": "muzzle", "proj": "star", "spin": true, "trail": 1, "hit": "spark" },
+    "t_lucky": { "cast": "muzzle", "proj": "star", "spin": true, "size": 1.2, "trail": 2, "hit": "sparkGold" },
+    "t_haste": { "cast": "buffWind" },
+    "t_shadow": { "cast": "smoke", "proj": "star", "spin": true, "size": 1.35, "trail": 3, "shadow": true, "hit": "shadow", "shake": 0.003 }
+  }
+};

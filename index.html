@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04101e">
+<title>블레이드 워리어스 (실험 빌드)</title>
+<link rel="stylesheet" href="src/ui/style.css">
+</head>
+<body>
+<!-- 무대: 게임 캔버스(#game) 위에 HTML 화면(#ui)을 겹친다. 둘 다 1280×720 기준 -->
+<div id="stage">
+  <div id="game"></div>
+  <div id="ui"></div>
+</div>
+<div id="rotate">📱 휴대폰을 가로로 돌려 주세요</div>
+
+<!-- 읽는 순서가 중요하다: 엔진 → 상자(BW) → 데이터 → 시스템 → 화면 → 장면 → 시작 -->
+<!-- ※ 데이터·시스템·화면 파일을 새로 추가하면 dev.html(개발자 페이지)의 목록에도 같이 추가할 것 -->
+<script src="vendor/phaser.min.js"></script>
+<script src="src/bw.js"></script>
+
+<script src="src/data/balance.js"></script>
+<script src="src/data/jobs.js"></script>
+<script src="src/data/skills.js"></script>
+<script src="src/data/skillfx.js"></script>
+<script src="src/data/items.js"></script>
+<script src="src/data/monsters.js"></script>
+<script src="src/data/maps.js"></script>
+<script src="src/data/shop.js"></script>
+<script src="src/data/keys.js"></script>
+<script src="src/data/quests.js"></script>
+<script src="src/data/dialogs.js"></script>
+<script src="src/data/audio.js"></script>
+<script src="src/data/statDefs.js"></script>
+<script src="src/data/perks.js"></script>
+<script src="src/data/pets.js"></script>
+<script src="src/data/bosses.js"></script>
+<script src="src/data/medals.js"></script>
+<script src="src/data/idle.js"></script>
+<script src="src/data/platform.js"></script>
+<script src="src/data/graphics.js"></script>
+<script src="src/data/worlds.js"></script>
+<script src="src/private/account.js"></script>
+<!-- 개발자 페이지에서 테스트 적용한 수치 (없으면 아무 일도 안 함) -->
+<script src="src/systems/devpatch.js"></script>
+
+<script src="src/systems/crypto.js"></script>
+<script src="src/systems/store.js"></script>
+<script src="src/systems/save.js"></script>
+<script src="src/systems/input.js"></script>
+<script src="src/systems/character.js"></script>
+<script src="src/systems/inventory.js"></script>
+<script src="src/systems/quest.js"></script>
+<script src="src/systems/audio.js"></script>
+<script src="src/systems/perks.js"></script>
+<script src="src/systems/effects.js"></script>
+<script src="src/systems/pets.js"></script>
+<script src="src/systems/raid.js"></script>
+<script src="src/systems/medals.js"></script>
+<script src="src/systems/idle.js"></script>
+
+<script src="src/ui/icons.js"></script>
+<script src="src/ui/ui.js"></script>
+<script src="src/ui/windows.js"></script>
+<script src="src/ui/windows2.js"></script>
+<script src="src/ui/hud2.js"></script>
+<script src="src/ui/worldmap.js"></script>
+<script src="src/ui/touch.js"></script>
+<script src="src/ui/select.js"></script>
+
+<script src="src/scenes/textures.js"></script>
+<script src="src/scenes/title.js"></script>
+<script src="src/scenes/world.js"></script>
+<script src="src/scenes/world_ext.js"></script>
+<script src="src/scenes/world_fx.js"></script>
+<script src="src/scenes/world_raid.js"></script>
+
+<script src="src/main.js"></script>
+</body>
+</html>

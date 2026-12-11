@@ -1,0 +1,31 @@
+// =============================================================
+// quests.js — 튜토리얼 ~ 1차 전직 ~ 광산 보스까지 이어지는 메인 퀘스트 (약 20분)
+// type 종류:
+//   reach(x까지 이동) platform(발판 위) talk(NPC 대화) map(맵 이동)
+//   kill(몬스터 처치) skillkill(스킬로 처치) pickup(줍기) stat(스탯 분배)
+//   learn(스킬 배우기) equip(장비 장착) buff(버프 사용) potion(포션 사용)
+//   buy(상점 구매) level(레벨 달성) advance(전직)
+// hint: 이 퀘스트 동안 '커맨드 키 알리미'에서 반짝이는 키
+// reward: exp, steel, items([{id,n}] 또는 [{group}])
+// =============================================================
+BW.data.quests = [
+  { "id": "Q01", "title": "첫 걸음", "type": "reach", "desc": "← → 키로 걸어서 깃발까지 가 보세요", "hint": ["left", "right"], "reward": { "exp": 2 } },
+  { "id": "Q02", "title": "점프 연습", "type": "platform", "desc": "↑ 키로 점프해서 발판 위에 올라가세요", "hint": ["jump"], "reward": { "exp": 2 } },
+  { "id": "Q03", "title": "교관에게 인사", "type": "talk", "npc": "tutor", "desc": "교관 렌 앞에서 ↑ 키로 대화하세요", "hint": ["jump"], "reward": { "items": [ { "id": "pot_hp_s", "n": 3 } ] } },
+  { "id": "Q04", "title": "사냥터로", "type": "map", "map": "field1", "desc": "오른쪽 끝 포털 위에서 ↑ 키 → 새싹 들판", "hint": ["right", "jump"], "reward": {} },
+  { "id": "Q05", "title": "첫 사냥", "type": "kill", "mob": "slime_green", "n": 3, "desc": "Z 로 초록 슬라임 3마리 처치", "hint": ["attack"], "reward": { "exp": 6, "steel": 30 } },
+  { "id": "Q06", "title": "전리품 챙기기", "type": "pickup", "n": 2, "desc": "떨어진 아이템 위에서 X 로 2개 줍기", "hint": ["pickup"], "reward": { "steel": 20 } },
+  { "id": "Q07", "title": "강해지는 법", "type": "stat", "desc": "S 스탯창을 열고 포인트를 분배하세요 (자동 분배 추천)", "hint": ["stat"], "reward": { "steel": 20 } },
+  { "id": "Q08", "title": "첫 스킬", "type": "learn", "slot": "skill1", "desc": "K 스킬창을 열고 스킬 1(A)에 포인트를 넣으세요", "hint": ["skill"], "reward": { "items": [ { "id": "pot_mp_s", "n": 3 } ] } },
+  { "id": "Q09", "title": "스킬 사냥", "type": "skillkill", "n": 5, "desc": "A 스킬로 몬스터 5마리 처치", "hint": ["skill1"], "reward": { "exp": 15, "steel": 40 } },
+  { "id": "Q10", "title": "큰 녀석들", "type": "kill", "mob": "slime_big", "n": 3, "desc": "들판 가운데의 큰 슬라임 3마리 처치", "hint": ["attack", "skill1"], "reward": { "steel": 50, "items": [ { "id": "hat1", "n": 1 } ] } },
+  { "id": "Q11", "title": "장비 착용", "type": "equip", "desc": "I 가방을 열고 장비를 눌러 장착하세요", "hint": ["inven"], "reward": { "steel": 30 } },
+  { "id": "Q12", "title": "버프의 힘", "type": "buff", "desc": "Lv 3이 되면 K에서 스킬 2를 배우고 W 로 사용", "hint": ["skill", "skill2"], "reward": { "exp": 10 } },
+  { "id": "Q13", "title": "위기 대처", "type": "potion", "desc": "숫자 1 키로 HP 포션을 한 번 사용해 보세요", "hint": ["hpPotion"], "reward": { "items": [ { "id": "pot_hp_s", "n": 5 } ] } },
+  { "id": "Q14", "title": "들판의 왕", "type": "kill", "mob": "king_slime", "n": 1, "desc": "들판 동쪽 끝의 킹 슬라임 처치!", "hint": ["attack", "skill1", "jump"], "reward": { "exp": 30, "steel": 300 } },
+  { "id": "Q15", "title": "첫 거래", "type": "buy", "desc": "마을 상인 모모 앞에서 ↑ → 상점에서 아무거나 구매 (잡템 판매 추천)", "hint": ["jump"], "reward": { "items": [ { "id": "scroll_home", "n": 2 } ] } },
+  { "id": "Q16", "title": "숲의 시련", "type": "level", "n": 10, "desc": "이끼 숲(Lv 5+)에서 사냥해 Lv 10 달성 · 고목 정령은 선택", "hint": [], "reward": { "steel": 200 } },
+  { "id": "Q17", "title": "1차 전직", "type": "advance", "desc": "마을 전직관 카엘 앞에서 ↑ → 1차 전직", "hint": ["jump"], "reward": { "steel": 500, "items": [ { "group": "wpn10" } ] } },
+  { "id": "Q18", "title": "새로운 기술", "type": "learn", "slot": "skill3", "desc": "K 스킬창에서 1차 스킬(D)과 패시브를 배우세요", "hint": ["skill", "skill3"], "reward": { "items": [ { "id": "pot_hp_m", "n": 5 } ] } },
+  { "id": "Q19", "title": "광산의 지배자", "type": "kill", "mob": "mole_king", "n": 1, "desc": "녹슨 광산(Lv 10+) 끝의 철갑 두더지왕 처치 → 보상으로 첫 펫!", "hint": ["skill3", "jump"], "reward": { "steel": 2000, "exp": 200 } }
+];
