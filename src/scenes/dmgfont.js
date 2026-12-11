@@ -61,28 +61,29 @@
       cx += w + c * 0.9;   // 글자 사이 간격
     }
     const total = cx - c * 0.9;
-    imgs.forEach(im => { im.x -= total / 2; });
+    // 2026-12-11 (DIR-016): 숫자 '아랫변'이 기준점에 오도록 → 머리 위에 띄우면 몬스터 몸을 가리지 않는다 (커질 때도 위로만 커짐)
+    imgs.forEach(im => { im.x -= total / 2; im.y = -im.height / 2; });
     return scene.add.container(x, y, imgs).setDepth(50);
   }
 
   Object.assign(BW.scenes.World.prototype, {
     // world.js dmgText 교체 (치명타 = 다홍빛 · 별 표시 없음)
     dmgText(x, y, n, crit, mine) {
-      const kind = mine ? 'mine' : crit ? 'crit' : 'normal';
+      const kind = mine ? 'mine' : crit ? 'crit' : 'normal', k = BW.dmgFont.size();
       const box = make(this, x + U.rand(-8, 8), y, U.fmt(n), kind);
       if (crit) {
         // 뒤에서 터지는 다홍 폭발빛 + 크게 튀어나왔다가 줄어듦 + 좌우 떨림
         if (this.textures.exists('fxg_spark')) {
-          const b = this.add.image(box.x, y, 'fxg_spark').setTint(0xff4a1a).setBlendMode(Phaser.BlendModes.ADD).setDepth(49).setScale(0.5).setAngle(U.rand(0, 45));
+          const b = this.add.image(box.x, y - 22 * k, 'fxg_spark').setTint(0xff4a1a).setBlendMode(Phaser.BlendModes.ADD).setDepth(49).setScale(0.5).setAngle(U.rand(0, 45));
           this.tweens.add({ targets: b, scale: 1.6, alpha: 0, duration: 260, ease: 'Cubic.easeOut', onComplete: () => b.destroy() });
         }
-        box.setScale(1.9);
-        this.tweens.add({ targets: box, scale: 1.15, duration: 120, ease: 'Back.easeOut' });
+        box.setScale(1.9 * k);
+        this.tweens.add({ targets: box, scale: 1.15 * k, duration: 120, ease: 'Back.easeOut' });
         this.tweens.add({ targets: box, x: box.x + 3, duration: 40, yoyo: true, repeat: 2 });
         this.tweens.add({ targets: box, y: y - 64, alpha: 0, delay: 260, duration: 820, ease: 'Cubic.easeIn', onComplete: () => box.destroy() });
       } else {
-        box.setScale(1.15);
-        this.tweens.add({ targets: box, scale: 1, duration: 90 });
+        box.setScale(1.15 * k);
+        this.tweens.add({ targets: box, scale: k, duration: 90 });
         this.tweens.add({ targets: box, y: y - 52, alpha: 0, delay: 120, duration: 760, ease: 'Cubic.easeIn', onComplete: () => box.destroy() });
       }
     }
@@ -91,6 +92,8 @@
   // 설정 창 미리보기용 (캔버스 → 그림 주소)
   BW.dmgFont = {
     skins, curSkin,
+    // 숫자 크기 배율 (설정 80~120%)
+    size() { const st = BW.state, Z = BW.data.dmgskins.size; const v = st && st.settings && st.settings.dmgScale; return v ? U.clamp(v, Z.min, Z.max) : Z.default; },
     preview(skin) {
       const sc = BW.world; if (!sc || !sc.textures) return '';
       const out = [];

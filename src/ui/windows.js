@@ -449,6 +449,7 @@
         <div class="vol"><span>BGM</span><button data-a="bgm-">−</button><b>${Math.round(BW.sys.audio.pref.bgm * 100)}%</b><button data-a="bgm+">+</button><span>효과음</span><button data-a="sfx-">−</button><b>${Math.round(BW.sys.audio.pref.sfx * 100)}%</b><button data-a="sfx+">+</button></div>
         <div class="vol"><span>퀘스트창 투명도</span><button data-a="qa-">−</button><b>${Math.round((st.settings.questAlpha != null ? st.settings.questAlpha : 0.92) * 100)}%</b><button data-a="qa+">+</button><span>퀘스트창</span><button data-a="qmini">${st.settings.questMini ? '얇게' : '펼침'}</button></div>
         <div class="vol dsk"><span>데미지 스킨</span>${Object.entries(BW.data.dmgskins.list).map(([k, v]) => `<button data-a="dskin" data-k="${k}" class="${(BW.dmgFont ? BW.dmgFont.curSkin() : 'basic') === k ? 'pri' : ''}" title="${esc(v.desc)}">${esc(v.name)}${(() => { const p = BW.dmgFont ? BW.dmgFont.preview(k) : []; return p.length ? ` <i class="dsk-pv">${p.map(src => `<img src="${src}" alt="">`).join('')}</i>` : ''; })()}</button>`).join('')}</div>
+        <div class="vol"><span>데미지 크기</span><button data-a="dsz-">−</button><b>${Math.round((BW.dmgFont ? BW.dmgFont.size() : 1) * 100)}%</b><button data-a="dsz+">+</button><small class="dim">80 ~ 120%</small></div>
         ${touchOn ? `<div class="vol"><span>조작 버튼 투명도</span>${BW.data.balance.mobile.touchAlpha.map(([nm, v]) => `<button data-a="talpha" data-v="${v}" class="${Math.abs(ui.touch.alpha() - v) < 0.01 ? 'pri' : ''}">${nm}</button>`).join('')}</div>` : ''}
         <button data-a="cloud">☁ 계정 로그인 (PC · 휴대폰 같은 진행)</button>
         <button data-a="code">저장 코드 (PC ↔ 휴대폰)</button>
@@ -468,6 +469,12 @@
       if (a === 'qmini') { ui.hudFold && ui.hudFold('qfold'); ui.rerender(['menu']); }
       if (a === 'dskin') { S().settings.dmgSkin = b.dataset.k; BW.sys.save.persist(); ui.sfx('ui'); ui.rerender(['menu']); if (BW.world && BW.world.player) BW.world.dmgText(BW.world.player.x + 60, BW.world.player.y - 70, 12345, true); }
       if (a === 'code') { ui.close('menu'); ui.open('savecode'); }
+      if (a === 'dsz-' || a === 'dsz+') {
+        const Z = BW.data.dmgskins.size, v = BW.dmgFont ? BW.dmgFont.size() : 1;
+        S().settings.dmgScale = U.clamp(Math.round((v + (a === 'dsz+' ? Z.step : -Z.step)) * 10) / 10, Z.min, Z.max);
+        BW.sys.save.persist(); ui.sfx('ui'); ui.rerender(['menu']);
+        if (BW.world && BW.world.player) BW.world.dmgText(BW.world.player.x + 60, BW.world.player.y - 70, 12345, true);
+      }
       if (a === 'talpha') { ui.touch.setAlpha(+b.dataset.v); ui.sfx('ui'); ui.rerender(['menu']); }
       if (a === 'cloud') { ui.close('menu'); ui.open('cloud'); }
       if (a === 'save') { if (BW.world) S().x = Math.round(BW.world.player.x); BW.sys.save.persist(); BW.bus.emit('toast', '저장했습니다', 'ok'); }

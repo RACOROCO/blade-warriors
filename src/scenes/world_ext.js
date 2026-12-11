@@ -79,10 +79,44 @@
         else this.lastTap = { dir, t };
       });
       if (inp.justPressed('dash') && !this.frozen) this.doDash(this.facing, s);
-      if (inp.justPressed('jump') && !ground && !this.frozen && !this.airUsed) this.doAir(s);
+      // 공중에서 점프 한 번 더 = 이동기 (2026-12-11 DIR-016: 방향 입력 쪽으로 통일)
+      //   ↓ 누른 채 → 아래로 (PC · 휴대폰 공통)
+      //   휴대폰(터치 버튼 켬): 이동 패드가 ← → 쪽이면 그 방향으로 대시 · 텔레포트 — 대시 버튼 없이 '점프 두 번'으로
+      //   그 밖(위 · 가운데) → 위로 (2단 점프 · 법사는 위로 텔레포트)
+      if (inp.justPressed('jump') && !ground && !this.frozen && !this.airUsed) {
+        const touch = BW.ui.touch && BW.ui.touch.enabled();
+        const L = inp.isDown('left'), R = inp.isDown('right'), D = inp.isDown('down');
+        if (D) this.doDown(s);
+        else if (touch && (L || R) && !inp.isDown('up')) {
+          const raw = L ? -1 : 1;
+          if (this.doDash(this.confused ? -raw : raw, s)) this.airUsed = true;
+        } else this.doAir(s);
+      }
+    },
+    // 아래로 이동기: 법사는 아래로 순간이동, 나머지는 빠르게 내리꽂기 (발판은 그대로 통과해 아래층으로)
+    doDown(s) {
+      if (!s || !this.moveOk(s, 'air')) return;
+      const p = this.player, M = s.move, tint = U.hex(BW.data.jobs[BW.state.job].color);
+      this.airUsed = true;
+      this.dropUntil = this.time.now + (B().movement.downPassMs || 220);     // 바로 아래 발판은 뚫고 내려감
+      if (M.air === 'blinkUp') {
+        const floor = GROUND - p.displayHeight / 2 - 2;
+        const ny = Math.min(floor, p.y + M.up);
+        this.burst(p.x, p.y, tint, 8, 50);
+        p.setPosition(p.x, ny); p.body.reset(p.x, ny); p.setVelocityY(120);
+        this.ringFx(p.x, ny, tint, 1.1); SND('magic');
+      } else {
+        p.setVelocityY(B().physics.jump * this.der.jump * (B().movement.downDashPow || 1.3));
+        for (let i = 0; i < 4; i++) this.time.delayedCall(i * 35, () => {
+          const g = this.add.image(p.x, p.y, p.texture.key).setFlipX(p.flipX).setAlpha(0.35).setTint(tint).setDepth(9);
+          this.tweens.add({ targets: g, alpha: 0, duration: 200, onComplete: () => g.destroy() });
+        });
+        SND('swing');
+      }
+      this.invulnUntil = Math.max(this.invulnUntil, now() + B().movement.invulnMs);
     },
     doDash(dir, s) {
-      if (!s || !this.moveOk(s, 'dash')) return;
+      if (!s || !this.moveOk(s, 'dash')) return false;
       const p = this.player, M = s.move, mv = B().movement, t = now();
       this.facing = dir; p.setFlipX(dir < 0);
       const tint = U.hex(BW.data.jobs[BW.state.job].color);
@@ -102,6 +136,7 @@
         SND('swing');
       }
       this.invulnUntil = Math.max(this.invulnUntil, t + mv.invulnMs);
+      return true;
     },
     doAir(s) {
       if (!s || !this.moveOk(s, 'air')) return;

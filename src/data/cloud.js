@@ -16,6 +16,6 @@ BW.data.cloud = {
   },
   sdk: '10.12.2',          // Firebase 라이브러리 버전 (gstatic CDN에서 불러옴 · 처음 로그인할 때만)
   collection: 'saves',     // Firestore 저장 위치: saves/{로그인 사용자 ID}
-  autoUploadSec: 30,       // 게임이 저장된 뒤 이 시간(초) 안에 클라우드에도 자동으로 올림
+  autoUploadSec: 120,      // 게임이 저장된 뒤 이 시간(초) 안에 클라우드에도 자동으로 올림 (2분: 무료 쓰기 한도 하루 2만 회 안에서 약 660시간 플레이분 · DIR-016)
   newerGapSec: 5           // 두 저장의 시간 차이가 이보다 작으면 '같은 저장'으로 본다
 };

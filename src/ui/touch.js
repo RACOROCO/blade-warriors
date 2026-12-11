@@ -18,7 +18,7 @@
     ['skill3', 'D', 218, 186, 76, 'sk'],
     ['hpPotion', 'HP', 392, 90, 62, 'hp'],
     ['mpPotion', 'MP', 392, 162, 62, 'mp'],
-    ['dash', '대시', 300, 176, 66, 'mv'],          // 이동기 (1차 전직 후) — 공중에서 점프 한 번 더 = 2단 점프
+    // 대시 버튼은 없앰 (2026-12-11 DIR-016): 이동 패드 방향 + 점프 두 번 = 그 방향 이동기 (← → 대시 · ↑ 2단 점프 · ↓ 내리꽂기)
     ['liberate', '해방', 46, 330, 70, 'lib']       // 해방 게이지 100%일 때
   ];
   let built = false;
@@ -66,6 +66,7 @@
     pad.addEventListener('pointerup', e => { if (e.pointerId === pid) clear(); });
     pad.addEventListener('pointercancel', clear);
     built = true;
+    ui.touch.icons();
   }
 
   ui.touch = {
@@ -78,6 +79,17 @@
       ui.touch.applyAlpha();
       box.classList.toggle('hidden', !on);
       document.body.classList.toggle('touch-on', on);
+    },
+    // 스킬 버튼: 글자(A·W·D) 대신 실제 스킬 아이콘 (아직 안 배운 스킬은 흐리게)
+    icons() {
+      if (!built || !BW.state) return;
+      document.querySelectorAll('#touch .tb.sk').forEach(el => {
+        const s = BW.sys.char.skillBySlot(el.dataset.t);
+        const lv = s ? BW.state.skills[s.id] || 0 : 0, off = !s || (s.maxLv > 0 && lv <= 0);
+        const key = s ? s.id : '';
+        if (el.dataset.ico !== key) { el.dataset.ico = key; el.innerHTML = s ? `<span class="tb-ico">${ui.skillIcon(s.id, s.name.slice(0, 2))}</span>` : ''; }
+        el.classList.toggle('off', off);
+      });
     },
     toggle() { localStorage.setItem(PREF, enabled() ? '0' : '1'); ui.touch.refresh(); },
     // 버튼 투명도: 메뉴(Esc)에서 고름, 기기마다 따로 저장

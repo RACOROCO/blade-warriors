@@ -782,3 +782,17 @@ body.mob #banner { scale: var(--mz, 1); transform-origin: 0 0; }
 .w-menu { width: 430px; }
 .w-menu .vol button { white-space: nowrap; }
 body.touch-on .hud-tr .kg { display: none; }
+/* DIR-016: 휴대폰 스킬 버튼 = 스킬 아이콘 (원 안에 꽉 차게) · 안 배운 스킬은 흐리게 */
+#touch .tb.sk { padding: 0; overflow: hidden; }
+#touch .tb .tb-ico { position: absolute; inset: 7%; border-radius: 50%; overflow: hidden; display: block; pointer-events: none; }
+#touch .tb .tb-ico .skico { width: 100%; height: 100%; border-radius: 50%; }
+#touch .tb.sk.off { filter: grayscale(1) brightness(.6); }
+/* DIR-016: 창 머리글(제목 · 닫기 X) 틀고정 — 특전 창처럼 창 전체가 스크롤돼도 머리글은 위에 남는다 */
+.win-h { position: sticky; top: 0; z-index: 5; background: linear-gradient(90deg, rgba(54, 197, 255, .28), rgba(54, 197, 255, .04)), #081c34; }
+body.mob .w-perk, body.mob .w-lib { max-height: 590px; overflow-y: auto; }
+/* DIR-016: 메뉴 '데미지 스킨' 줄이 PC·휴대폰에서 좌우로 잘리던 문제 → 제목은 한 줄, 버튼 3개는 폭에 맞춰 나눠 담기 */
+.w-menu .vol.dsk { flex-wrap: wrap; gap: 5px; }
+.w-menu .vol.dsk > span { width: 100%; text-align: center; }
+.w-menu .vol.dsk button { flex: 1 1 0; min-width: 0; justify-content: center; padding: 3px 4px !important; overflow: hidden; }
+.w-menu .dsk .dsk-pv img { height: 13px; }
+.w-menu .vol small.dim { color: var(--dim); font-size: 11px; }

@@ -217,6 +217,7 @@
         html += `<div class="sk pot ${kind}${n ? '' : ' off'}" title="${kind.toUpperCase()} 포션"><div class="ico2">${icon(kind === 'hp' ? 'pot_hp_s' : 'pot_mp_s')}</div><kbd>${esc(BW.sys.input.keyName(act))}</kbd><small class="cnt">${n}</small></div>`;
       });
       $('#h-skills').innerHTML = html;
+      ui.touch && ui.touch.icons && ui.touch.icons();   // 휴대폰 스킬 버튼에도 같은 아이콘
       const sp = $('#b-stat'), kp = $('#b-skill');
       sp.textContent = st.statPts || ''; sp.style.display = st.statPts ? '' : 'none';
       kp.textContent = st.sp || ''; kp.style.display = st.sp ? '' : 'none';

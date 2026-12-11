@@ -528,7 +528,9 @@
       SND(crit ? 'crit' : 'hit');
       m.hp -= dmg;
       this.onDealt(m, dmg, crit, opt);       // 해방 게이지(보스전) · 펫 패시브 · 원정 기록 (world_ext.js)
-      this.dmgText(m.x, m.y - m.displayHeight / 2 - 6 - (opt.stack || 0) * 28, dmg, crit);
+      // 몬스터 머리 위 headGap(10px)에서 숫자 아랫변 시작 · 연타는 한 줄(stackGap × 크기)씩 위로 (DIR-016: 숫자가 다른 몬스터를 가리지 않게)
+      const DS = BW.data.dmgskins;
+      this.dmgText(m.x, m.y - m.displayHeight / 2 - DS.headGap - (opt.stack || 0) * DS.stackGap * (BW.dmgFont ? BW.dmgFont.size() : 1), dmg, crit);
       if (opt.fx && this.hitFx) this.hitFx(m, opt.fx, crit);   // 맞을 때 연출 (world_fx.js)
       m.setTintFill(0xffffff);
       this.time.delayedCall(70, () => { if (m.active) m.clearTint(); });

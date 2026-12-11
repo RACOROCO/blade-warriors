@@ -78,7 +78,8 @@ BW.data.balance = {
 // 이동기 공통: 방향키를 doubleTapMs 안에 두 번 누르면 대시 · 공중에서 ↑ 한 번 더 = 2단 점프 (직업별 수치는 skills.js의 move)
 // skyHeadroom: 높은 맵(1080px)에서 맵 꼭대기 위로 비워 두는 하늘 높이(px) — 꼭대기 층에서 2단 점프·텔레포트해도 천장에 막히거나 화면 밖으로 사라지지 않게 (T43, 2026-12-11)
 // teleTopMargin: 위로 텔레포트가 하늘 끝에서 이만큼 아래에서 멈춘다
-  "movement": { "doubleTapMs": 260, "dashMs": 170, "invulnMs": 200, "skyHeadroom": 240, "teleTopMargin": 60 },
+// downPassMs · downDashPow: 공중에서 ↓ + 점프 = 아래로 이동기 (발판 통과 시간 · 내리꽂는 힘 = 점프력 배율) — 휴대폰은 패드 ← → + 점프 두 번 = 그 방향 대시 (DIR-016)
+  "movement": { "doubleTapMs": 260, "dashMs": 170, "invulnMs": 200, "skyHeadroom": 240, "teleTopMargin": 60, "downPassMs": 220, "downDashPow": 1.3 },
 // 펫: trailSec마다 캐릭터 위치를 기록해 그 길을 따라온다 · teleportDist 이상 멀어지면 순간이동
   "pet": { "trailSec": 0.1, "teleportDist": 600, "followGap": 70 },
 // 보스 원정: 사망·시간 초과 = 실패 → 마을. 하루 입장 횟수는 bosses.js
