@@ -83,7 +83,20 @@
 
   // 앱 설치(PWA): 오프라인 실행용 서비스 워커 — 파일로 직접 열 때(file://)는 건너뜀
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+    // 앱 자동 업데이트(OTA 방식): 앱을 켜거나 다시 화면으로 돌아올 때 새 버전 확인 → 다 받으면 저장 후 한 번 새로 고침
+    //   (보스 원정 중이면 끊지 않고, 다음에 앱을 켤 때 새 버전으로 열림)
+    const hadCtl = !!navigator.serviceWorker.controller;   // 첫 설치 때는 새로 고치지 않는다
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadCtl || reloading) return;
+      if (BW.world && BW.world.raid) { BW.bus.emit('toast', '새 버전을 받았습니다 — 다음에 앱을 켜면 적용됩니다', 'ok'); return; }
+      reloading = true; saveNow();
+      BW.bus.emit('toast', '새 버전을 받았습니다 — 잠시 후 다시 불러옵니다', 'ok');
+      setTimeout(() => location.reload(), 900);
+    });
+    window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').then(reg => {
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {}));
   }
   fit();
 

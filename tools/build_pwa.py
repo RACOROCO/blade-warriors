@@ -64,17 +64,19 @@ def make_sw():
 // 캐시 이름이 바뀌면(게임 파일이 바뀌면) 휴대폰 앱이 새 버전을 받고 옛 캐시를 지운다
 const CACHE_NAME = 'bw-{ver}';
 const FILES = {json.dumps(files, ensure_ascii=False, indent=0)};
+// 2026-12-11: 설치할 때 브라우저 임시 저장(HTTP 캐시)를 서버에 확인하고 바뀐 파일만 새로 받음(cache: 'no-cache') → 옛 파일이 섞이지 않게
 self.addEventListener('install', e => {{
-  e.waitUntil(caches.open(CACHE_NAME).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => null)))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE_NAME).then(c => Promise.all(FILES.map(f => c.add(new Request(f, {{ cache: 'no-cache' }})).catch(() => null)))).then(() => self.skipWaiting()));
 }});
 self.addEventListener('activate', e => {{
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('bw-') && k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 }});
-// 화면(html)은 네트워크 먼저(새 버전 반영) → 안 되면 캐시 / 나머지는 캐시 먼저(빠른 실행·오프라인)
+// 화면(html)과 게임 파일 모두 '캐시 먼저' → 한 버전으로 통일해서 빠르게 실행 (오프라인도 됨)
+// 새 버전은 백그라운드에서 받아 두었다가, 다 받으면 main.js가 화면을 한 번 새로 고친다 (앱 자동 업데이트)
 self.addEventListener('fetch', e => {{
   const req = e.request; if (req.method !== 'GET' || !req.url.startsWith(self.location.origin)) return;
   if (req.mode === 'navigate') {{
-    e.respondWith(fetch(req).then(r => {{ const cp = r.clone(); caches.open(CACHE_NAME).then(c => c.put(req, cp)); return r; }}).catch(() => caches.match(req).then(r => r || caches.match('./index.html'))));
+    e.respondWith(caches.match(req, {{ ignoreSearch: true }}).then(r => r || caches.match('./index.html')).then(r => r || fetch(req)));
     return;
   }}
   e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => {{ if (res.ok) {{ const cp = res.clone(); caches.open(CACHE_NAME).then(c => c.put(req, cp)); }} return res; }})));
