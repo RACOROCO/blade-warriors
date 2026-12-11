@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#04101e">
+<!-- 앱 설치(PWA): 휴대폰 '홈 화면에 추가' → 주소창 없는 전체 화면 · 가로 · 오프라인 (2026-12-11) -->
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="블레이드워리어">
 <title>블레이드 워리어스 (실험 빌드)</title>
 <link rel="stylesheet" href="src/ui/style.css">
 </head>
@@ -24,6 +32,7 @@
 <script src="src/data/jobs.js"></script>
 <script src="src/data/skills.js"></script>
 <script src="src/data/skillfx.js"></script>
+<script src="src/data/dmgskins.js"></script>
 <script src="src/data/items.js"></script>
 <script src="src/data/monsters.js"></script>
 <script src="src/data/maps.js"></script>
@@ -74,6 +83,7 @@
 <script src="src/scenes/world.js"></script>
 <script src="src/scenes/world_ext.js"></script>
 <script src="src/scenes/world_fx.js"></script>
+<script src="src/scenes/dmgfont.js"></script>
 <script src="src/scenes/world_raid.js"></script>
 
 <script src="src/main.js"></script>

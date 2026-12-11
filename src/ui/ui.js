@@ -76,7 +76,7 @@
             <div id="h-qdesc" class="qc-d" data-act="quest"></div>
             <div class="qc-p"><div class="bar"><i id="h-qbar"></i></div><span id="h-qprog"></span></div>
           </div>
-          <div id="h-raid" class="raidbar hidden"></div>
+          <div id="h-raid" class="raidbar hidden"></div><div id="h-raidbig" class="raidbig hidden"></div>
           <div id="h-boss" class="boss hidden"><div class="bn"><b id="h-bname"></b><span id="h-bhp"></span></div><div class="bar"><i id="h-bbar"></i></div></div>
           <div id="h-debuffs" class="debuffs"></div>
         </div>

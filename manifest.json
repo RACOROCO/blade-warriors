@@ -1,0 +1,18 @@
+{
+  "name": "블레이드 워리어스",
+  "short_name": "블레이드워리어",
+  "description": "방치형 + 횡스크롤 RPG — 직업 5종, 전직, 보스 원정, 펫",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#04101e",
+  "theme_color": "#04101e",
+  "lang": "ko",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

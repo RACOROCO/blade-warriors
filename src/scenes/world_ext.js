@@ -219,7 +219,9 @@
       if (this.petPickT > 0.25 && !this.dead) { this.petPickT = 0; this.tryPickup(true); }
       // 주기형 패시브
       const pp = d.passive; if (!pp || this.dead) return;
-      if ((pp.id === 'frost_step' || pp.id === 'ancient_breath') && t - this.petPassT >= pp.every * 1000) {
+      // 광역 공격형 펫 패시브는 몬스터가 나오는 맵(사냥터 · 보스 원정)에서만 발동 — 마을에서는 발동 안 함 (2026-12-11)
+      const huntMap = this.raid || (this.M.spawns || []).length > 0;
+      if (huntMap && (pp.id === 'frost_step' || pp.id === 'ancient_breath') && t - this.petPassT >= pp.every * 1000) {
         this.petPassT = t;
         if (pp.id === 'frost_step') {
           this.ringFx(p.x, p.y, 0xbfe9ff, pp.range / 60);

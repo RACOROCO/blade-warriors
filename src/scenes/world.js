@@ -37,6 +37,7 @@
       this.der = C().derived();
       this.listeners = [];
       I().clear();
+      this.closeNpcUi();
 
       // DEC-10: 맵 높이(M.height, 기본 720). 1080이면 위쪽으로 360px 넓어진다 (바닥 좌표는 그대로, 위층은 y가 음수)
       const MH = M.height || 720, TOP = 720 - MH;
@@ -317,6 +318,8 @@
       if (obj === this.player && this.time.now < this.dropUntil) return false;
       return b.velocity.y >= 0 && (b.prev.y + b.height) <= plat.body.top + 8;
     }
+    // NPC와 대화하던 창(대화 · 상점 · 펫 · 원정 안내)은 맵이 바뀌면 남아 있을 이유가 없다
+    closeNpcUi() { BW.ui.closeAll && BW.ui.closeAll(['npc', 'shop', 'petshop']); }
     onGround() { const b = this.player.body; return b.blocked.down || b.touching.down; }
     onPlatform() { return this.onGround() && this.time.now - this.platT < 120; }
 
@@ -388,6 +391,7 @@
     changeMap(to, x) {
       if (this.leaving) return;
       this.leaving = true;
+      this.closeNpcUi();                    // 맵을 나가면 NPC 대화창 · NPC가 연 창 자동 종료 (2026-12-11)
       const st = BW.state; st.map = to; st.x = x;
       BW.sys.save.persist();
       BW.ui.closeAll && BW.ui.closeAll(['inven', 'stat', 'skill', 'quest']);

@@ -11,6 +11,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #01060d; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+html, body { position: fixed; inset: 0; width: 100%; overscroll-behavior: none; }
 #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: center center; overflow: hidden; background: #04101e; }
 #game, #game canvas { position: absolute; inset: 0; display: block; }
 #ui { position: absolute; inset: 0; pointer-events: none; font-family: var(--font); color: var(--text); font-size: 14px; }
@@ -737,3 +738,13 @@ body.touch-on .mapsum { max-height: 150px; }
 .skr .sk-btns { display: flex; flex-direction: column; gap: 4px; align-items: stretch; }
 .skr .sk-btns button { height: 32px; }
 .skr .sk-btns button.x10 { height: 24px; font-size: 11px !important; font-weight: 800; }
+
+/* 보스 원정 남은 시간 큰 숫자 (2026-12-11) — 숫자 높이 약 80px로 캐릭터보다 크게 */
+.raidbig { position: absolute; left: 50%; top: 128px; transform: translateX(-50%); text-align: center; pointer-events: none; z-index: 5; line-height: 1; }
+.raidbig small { display: block; font: 800 15px var(--mono); letter-spacing: .3em; color: #ffd1dc; text-shadow: 0 2px 4px #000; margin-bottom: 2px; }
+.raidbig b { font: 900 104px/1 var(--mono); color: #fff; letter-spacing: .02em; -webkit-text-stroke: 3px #5a0018; text-shadow: 0 4px 0 #2a000a, 0 0 22px rgba(255, 77, 109, .7); }
+.raidbig.late b { color: #ff5a6a; animation: hot .6s infinite; }
+/* 데미지 스킨 버튼 미리보기 */
+.dsk button { display: inline-flex; align-items: center; gap: 6px; }
+.dsk .dsk-pv { display: inline-flex; gap: 1px; align-items: flex-end; }
+.dsk .dsk-pv img { height: 16px; image-rendering: pixelated; }

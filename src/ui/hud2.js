@@ -92,11 +92,14 @@
   // ---------- 보스 원정 타이머 ----------
   hud.raidTimer = (ms, r) => {
     const el = $('#h-raid'); if (!el) return;
-    if (ms == null) { el.classList.add('hidden'); last.raid = ''; return; }
+    const big = $('#h-raidbig');
+    if (ms == null) { el.classList.add('hidden'); if (big) big.classList.add('hidden'); last.raid = ''; return; }
     const s = Math.ceil(ms / 1000), txt = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     if (last.raid === txt) return; last.raid = txt;
     el.classList.remove('hidden');
     el.classList.toggle('late', s <= 30);
+    // 남은 시간 큰 숫자 (캐릭터 키보다 크게 — 2026-12-11 운영자 지시)
+    if (big) { big.classList.remove('hidden'); big.classList.toggle('late', s <= 30); big.innerHTML = `<small>남은 시간</small><b>${txt}</b>`; }
     el.innerHTML = `<b style="color:${r.DF.color}">[${esc(r.DF.name)}]</b> 보스 원정 · 남은 시간 <em>${txt}</em> · 오늘 남은 입장 ${BW.sys.raid.left(r.bid)}회`;
   };
 

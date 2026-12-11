@@ -448,6 +448,7 @@
         <button data-a="sound">소리: ${BW.sys.audio.pref.mute ? '꺼짐 🔇' : '켜짐 🔊'}</button>
         <div class="vol"><span>BGM</span><button data-a="bgm-">−</button><b>${Math.round(BW.sys.audio.pref.bgm * 100)}%</b><button data-a="bgm+">+</button><span>효과음</span><button data-a="sfx-">−</button><b>${Math.round(BW.sys.audio.pref.sfx * 100)}%</b><button data-a="sfx+">+</button></div>
         <div class="vol"><span>퀘스트창 투명도</span><button data-a="qa-">−</button><b>${Math.round((st.settings.questAlpha != null ? st.settings.questAlpha : 0.92) * 100)}%</b><button data-a="qa+">+</button><span>퀘스트창</span><button data-a="qmini">${st.settings.questMini ? '얇게' : '펼침'}</button></div>
+        <div class="vol dsk"><span>데미지 스킨</span>${Object.entries(BW.data.dmgskins.list).map(([k, v]) => `<button data-a="dskin" data-k="${k}" class="${(BW.dmgFont ? BW.dmgFont.curSkin() : 'basic') === k ? 'pri' : ''}" title="${esc(v.desc)}">${esc(v.name)}${(() => { const p = BW.dmgFont ? BW.dmgFont.preview(k) : []; return p.length ? ` <i class="dsk-pv">${p.map(src => `<img src="${src}" alt="">`).join('')}</i>` : ''; })()}</button>`).join('')}</div>
         <button data-a="code">저장 코드 (PC ↔ 휴대폰)</button>
         <button data-a="save">지금 저장</button>
         <button data-a="select">캐릭터 선택으로</button>
@@ -463,6 +464,7 @@
       if (/^(bgm|sfx)[+-]$/.test(a)) { const k = a.slice(0, 3); BW.sys.audio.setVol(k, Math.round((BW.sys.audio.pref[k] + (a.endsWith('+') ? 0.1 : -0.1)) * 10) / 10); ui.sfx('ui'); ui.rerender(['menu']); }
       if (a === 'qa-' || a === 'qa+') { const st = S(), v = st.settings.questAlpha != null ? st.settings.questAlpha : 0.92; st.settings.questAlpha = Math.max(0.2, Math.min(1, Math.round((v + (a === 'qa+' ? 0.1 : -0.1)) * 10) / 10)); ui.applyQuestStyle && ui.applyQuestStyle(); BW.sys.save.persist(); ui.rerender(['menu']); }
       if (a === 'qmini') { ui.hudFold && ui.hudFold('qfold'); ui.rerender(['menu']); }
+      if (a === 'dskin') { S().settings.dmgSkin = b.dataset.k; BW.sys.save.persist(); ui.sfx('ui'); ui.rerender(['menu']); if (BW.world && BW.world.player) BW.world.dmgText(BW.world.player.x + 60, BW.world.player.y - 70, 12345, true); }
       if (a === 'code') { ui.close('menu'); ui.open('savecode'); }
       if (a === 'save') { if (BW.world) S().x = Math.round(BW.world.player.x); BW.sys.save.persist(); BW.bus.emit('toast', '저장했습니다', 'ok'); }
       if (a === 'select') ui.backToSelect();
