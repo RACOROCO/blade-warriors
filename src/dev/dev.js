@@ -312,19 +312,23 @@
         <td class="num"><b>${r.ttkAvg}초</b> <small class="muted">(${r.ttkMin}~${r.ttkMax})</small> / ${r.target}</td><td class="num">${r.takenAvg}× / ${r.takenTarget}×</td><td class="num">${r.maxHitPct}%</td><td><span class="vd ${vcls(r.verdict)}">${esc(r.verdict)}</span></td><td class="num">${U.fmt(r.recHp)}</td><td class="l">${r.curve.slice(1).map(c => `Lv${c.lv} → ${c.ttk}초`).join(' · ') || '-'}</td></tr>${det}`;
     }).join('');
     const cards = Object.entries(BD.list).map(([bid, B0]) => {
-      const modes = Object.entries(B0.modes).map(([m, M]) => `${dtag(m)} <small>Lv ${M.minLv}+ · HP ${U.fmt(M.hp)}</small>`).join(' &nbsp; ');
+      const modes = (B0.modeOrder || Object.keys(B0.modes)).map(m => [m, B0.modes[m]]).map(([m, M]) => `${dtag(m)} <small>Lv ${M.minLv}+ · HP ${U.fmt(M.hp)}${M.timeLimitSec ? ` · 제한 ${M.timeLimitSec / 60}분` : ''}${M.labLock ? ' · <b class="gold" title="balance_lab --apply가 건드리지 않음 (운영자 지정값)">🔒 운영자 지정 HP</b>' : ''}</small>`).join(' &nbsp; ')
+        + (B0.modeOrder ? `<br><small class="muted">열리는 순서: ${B0.modeOrder.map(m => BD.difficulties[m].name).join(' → ')} (앞 난이도 1번 클리어)</small>` : '');
+      const A = B0.aura, md = B0.medal && D.medals.list.find(x => x.id === B0.medal);
+      const auraB = A ? `<b class="h">방 전체 디버프 (맵 효과)</b><ul><li><span style="color:${A.color}">${A.icon} <b>${esc(A.name)}</b></span> — ${esc(A.desc)}</li><li><span style="color:${A.corrupt.color}">${A.corrupt.icon} <b>${esc(A.corrupt.name)}</b></span> — ${esc(A.corrupt.desc)}</li><li>🔥 <b>${esc(A.cleanse.name)}</b> — ${esc(A.cleanse.desc)}</li></ul>` : '';
+      const medalB = md ? `<b class="h">처치 훈장</b><ul><li><b>${esc(md.name)}</b> — ${Object.entries(md.stats || {}).map(([k, v]) => ui.statLine(k, v)).join(' · ')}</li></ul>` : '';
       const gm = B0.gimmicks.map(g => `<li><b>${esc(g.name)}</b>${g.modes ? ` <small class="muted">(${g.modes.map(m => BD.difficulties[m].name).join('/')} 전용)</small>` : ''}${g.minHpPct ? ` <small class="muted">HP ${g.minHpPct}% 이하</small>` : ''} — ${esc(g.desc)}${g.debuff ? ` → <span style="color:${B0.debuffs[g.debuff].color}">${esc(B0.debuffs[g.debuff].name)}</span>` : ''}</li>`).join('');
       const db = Object.values(B0.debuffs).map(d => `<li><span style="color:${d.color}">${d.icon} <b>${esc(d.name)}</b></span> — ${esc(d.desc)}</li>`).join('');
       const dropT = `<table class="dv-t"><thead><tr><th class="l">드랍 (부위별 30% 미만)</th>${Object.keys(B0.modes).map(m => `<th>${esc(BD.difficulties[m].name)}</th>`).join('')}</tr></thead><tbody>${
         [...new Set(Object.values(B0.modes).flatMap(M => M.drops.map(dr => dr.group || dr.item)))].map(key => `<tr><td class="l">${esc(itemName(key.startsWith('wpn_') ? { group: key } : { item: key }))}</td>${Object.values(B0.modes).map(M => { const dr = M.drops.find(x => (x.group || x.item) === key); return `<td class="num ${dr && dr.chance >= 0.3 && dr.chance < 1 ? 'down' : ''}">${dr ? (dr.chance >= 1 ? '확정' : Math.round(dr.chance * 1000) / 10 + '%') + (dr.n > 1 ? ' ×' + dr.n : '') : '-'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
       const qs = B0.quests.map(q => `<li>${dtag(q.mode)} <b>${esc(q.title)}</b> — ${esc(q.desc)} · 보상 ${U.fmt(q.reward.steel || 0)} 스틸${(q.reward.items || []).map(it => ` · ${esc((D.items.list[it.id] || {}).name || it.id)} ×${it.n}`).join('')}</li>`).join('');
-      return `<div class="dv-card boss-c" style="border-color:${B0.color}55"><h3 style="color:${B0.color}">${esc(B0.name)} <small>${esc(B0.title)} · 원정대장 바르크에게서 입장 · 하루 ${BD.dailyEntries}회 · 제한 ${BD.timeLimitSec / 60}분</small></h3>
+      return `<div class="dv-card boss-c" style="border-color:${B0.color}55"><h3 style="color:${B0.color}">${esc(B0.name)} <small>${esc(B0.title)} · 원정대장 바르크에게서 입장 · 하루 ${BD.dailyEntries}회 · 기본 제한 ${BD.timeLimitSec / 60}분</small></h3>
         <p class="dv-note">${esc(B0.lore)}<br>${modes}<br>분노: HP ${B0.enrage.hpPct}% 이하 → 공격 ×${B0.enrage.atkMult} — "${esc(B0.enrage.msg)}"</p>
-        <div class="boss-g"><div><b class="h">기믹 (공격 패턴)</b><ul>${gm}</ul><b class="h">디버프 ${Object.keys(B0.debuffs).length}개 (5개 이내)</b><ul>${db}</ul></div>
-        <div>${dropT}<b class="h">보스 전용 퀘스트</b><ul>${qs}</ul></div></div></div>`;
+        <div class="boss-g"><div><b class="h">기믹 (공격 패턴)</b><ul>${gm}</ul><b class="h">디버프 ${Object.keys(B0.debuffs).length}개 (5개 이내)</b><ul>${db}</ul>${auraB}</div>
+        <div>${dropT}<b class="h">보스 전용 퀘스트</b><ul>${qs}</ul>${medalB}</div></div></div>`;
     }).join('');
     return `<h2>보스 밸런스랩 <small>${esc(T.note)} · 해방 포함 · 행을 누르면 직업별 상세</small></h2>
-      <p class="dv-note">판정 기준: <b>처치 시간</b>이 목표(이지 ${T.ttkSec.easy} · 하드 ${T.ttkSec.hard} · 익스트림 ${T.ttkSec.extreme} · 저주 ${T.ttkSec.curse}초)의 0.75~1.1배면 <b>적정(힘겹게)</b> · 받는 피해는 최대 HP 몇 배를 물약으로 버텨야 하는지<br>
+      <p class="dv-note">판정 기준: <b>처치 시간</b>이 목표(이지 ${T.ttkSec.easy} · 하드 ${T.ttkSec.hard} · 익스트림 ${T.ttkSec.extreme} · 저주 ${T.ttkSec.curse}${T.ttkSec.trial ? ` · 시련 ${T.ttkSec.trial}` : ''}초)의 0.75~1.1배면 <b>적정(힘겹게)</b> · 받는 피해는 최대 HP 몇 배를 물약으로 버텨야 하는지<br>
       '목표 맞춤 HP' = 이 조건에서 직업 평균 처치 시간이 목표와 같아지는 보스 HP → src/data/bosses.js의 hp에 넣으면 됩니다 (/시뮬레이션_밸런스랩 이 대시보드에도 기록)</p>
       <div class="dv-ctrl">딜 가동률 (보스 앞에서 실제로 때리는 시간 비율) ${[0.5, 0.65, 0.8].map(v => `<button class="dv-btn ${up === v ? 'pri' : ''}" data-dv="bossUp" data-v="${v}">${Math.round(v * 100)}%${v === T.uptime ? ' (기준)' : ''}</button>`).join('')}</div>
       <div class="dv-card"><table class="dv-t bosst"><thead><tr><th class="l">보스</th><th class="l">난이도</th><th>최소 Lv</th><th>HP</th><th>방어 · 방어율</th><th>공격</th><th>처치 시간 / 목표</th><th>받는 피해 / 목표</th><th>한 방 최대</th><th>판정</th><th>목표 맞춤 HP</th><th class="l">레벨 오르면</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -340,7 +344,7 @@
       const st = Object.entries(p.stats || {}).map(([k, v]) => ui.statLine(k, v)).join(' · ') || '<span class="muted">능력치 없음 (줍기 전용)</span>';
       return `<tr><td class="num">${p.id}</td><td class="l">${img('pet_' + p.id, 'spr pet')} <b style="color:${g.color}">${esc(p.name)}</b> <small class="muted">${esc(p.species)}</small></td><td class="l"><span style="color:${g.color}">${esc(g.name)}</span></td><td class="l">${st}${p.passive ? `<br><span class="gold">★ ${esc(p.passive.name)}</span> <small class="muted">${esc(p.passive.desc || '')}</small>` : ''}</td><td class="num">${g.pickupRange}px · ×${p.moveSpeed}</td><td class="l"><code class="code">${esc(code(p.id))}</code></td></tr>`;
     }).join('');
-    const gradeRows = Object.entries(G).map(([k, g]) => `<tr><td class="l"><b style="color:${g.color}">${esc(g.name)}</b></td><td class="num">${g.rate}%</td><td class="num">${P.summon.pityRates[k] != null ? P.summon.pityRates[k] + '%' : '-'}</td><td class="num">${P.list.filter(p => p.grade === k).length}종</td><td class="num">${g.pickupRange}px</td><td class="l">${P.fuse.steps[k] ? `3마리 → ${esc(G[P.fuse.steps[k].to].name)} · 성공 ${P.fuse.steps[k].rate}% · ${U.fmt(P.fuse.steps[k].cost)} 스틸` : '-'}</td></tr>`).join('');
+    const gradeRows = Object.entries(G).map(([k, g]) => `<tr><td class="l"><b style="color:${g.color}">${esc(g.name)}</b></td><td class="num">${g.rate}%</td><td class="num">${P.summon.pityRates[k] != null ? P.summon.pityRates[k] + '%' : '-'}</td><td class="num">${P.list.filter(p => p.grade === k).length}종</td><td class="num">${g.pickupRange}px</td><td class="l">${g.attack ? `내 공격력 ${Math.round(g.attack.mult * 100)}% × ${g.attack.targets}마리 · ${g.attack.every}초마다 · 사거리 ${g.attack.range}` : '<span class="muted">-</span>'}</td><td class="l">${P.fuse.steps[k] ? `3마리 → ${esc(G[P.fuse.steps[k].to].name)} · 성공 ${P.fuse.steps[k].rate}% · ${U.fmt(P.fuse.steps[k].cost)} 스틸` : '-'}</td></tr>`).join('');
     const legUp = ['legendary', 'mystic', 'ancient'].reduce((a, k) => a + G[k].rate, 0);
     const perkRows = S.perks.map(p => `<tr><td class="l"><b>${esc(p.name)}</b><br><small class="muted">${esc(p.desc)}</small></td><td class="l"><code class="code">${esc(p.code)}</code></td></tr>`).join('')
       // 게임 데이터에는 있는데 잠금 파일(secrets.js)에는 아직 없는 특전 — 운영자 마스터 비밀번호로 다시 잠가야 원문이 보인다 (DIR-019)
@@ -352,7 +356,7 @@
       <div class="dv-card"><p class="dv-note">마스터키: <code class="code big">${esc(S.petMaster || '?')}</code></p>
         <table class="dv-t"><thead><tr><th>번호</th><th class="l">펫</th><th class="l">등급</th><th class="l">능력치 · 패시브</th><th>줍기 범위 · 속도</th><th class="l">수령 코드</th></tr></thead><tbody>${rows}</tbody></table></div>
       <h2>소환 · 합성 확률표 <small>게임 안 펫 조련사 루루 '확률' 탭에 같은 표 공개 (확률형 아이템 표시 의무)</small></h2>
-      <div class="dv-card"><table class="dv-t"><thead><tr><th class="l">등급</th><th>소환 확률</th><th>천장 확률</th><th>종류</th><th>줍기 범위</th><th class="l">합성</th></tr></thead><tbody>${gradeRows}</tbody></table>
+      <div class="dv-card"><table class="dv-t"><thead><tr><th class="l">등급</th><th>소환 확률</th><th>천장 확률</th><th>종류</th><th>줍기 범위</th><th class="l">자동 공격 (DIR-020)</th><th class="l">합성</th></tr></thead><tbody>${gradeRows}</tbody></table>
         <p class="dv-note">1회 ${U.fmt(P.summon.single.steel)} 스틸 또는 소환권 ${P.summon.single.ticket}장 · 10+1회 ${U.fmt(P.summon.ten.steel)} 스틸 또는 소환권 ${P.summon.ten.ticket}장 (마지막 1회 에픽 이상 확정)<br>
         레전더리 이상 확률 ${legUp.toFixed(2)}% → 평균 ${Math.round(100 / legUp)}회에 1마리 · 천장 ${P.summon.pity}회 (그 안에 없으면 다음 소환 확정)<br>
         소환권 획득처: 보스 원정 드랍·보스 퀘스트·오늘의 토벌 · 과금 메모: 크리스탈 ${P.monetize.ticketCrystal}개 = 소환권 1장 (아직 미판매) · 펫 스킨이 1순위 상품</p></div>`;
@@ -507,6 +511,7 @@
 //   위력은 레벨마다 같은 양(dmgPerLv · buffPerLv · passivePerLv)씩 직선으로 오른다
 //   ※ 다음 전직(3차 Lv 100)을 열거나 levelCap을 바꾸면 이 예산을 다시 계산할 것
 // 2차 전직 스킬 (2026-12-12 DIR-017 · DIR-018에서 '3차' → '2차'로 명칭 정정 · tier 2 · Lv 60 시련 보스 → 전용 퀘스트 → 2차 전직)
+//   위력 (DIR-020, 2026-12-12 운영자 지시 '50% 이상 상향'): 시작 위력 ×2.2 · 레벨당 증가 ×1.6, 만렙 1타가 1차 공격 스킬 만렙 1타의 1.2배 이상이 되도록 보정
 //   SP 예산: Lv 61~100 × 3 = 120 → 직업마다 2차 스킬 상한 합계 120 (액티브 40 + 액티브 40 + 패시브 40) → 남는 SP 0
 //   form "pillar" = 세로 범위 공격: 가로 range(around면 양옆) × 위로 vUp · 아래로 vDown px → 내 위층 · 아래층 몬스터까지 맞는다 (층 간격 220px)
 //   fx: 2차 전용 연출 이름 (scenes/world_t3.js) · slot: 처음 배치될 칸 (스킬창에서 바꿀 수 있음)
