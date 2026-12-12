@@ -222,6 +222,8 @@ BW.data.items = {
     "void_steel": {"name": "공허 강철", "type": "etc", "sell": 180, "desc": "공허 기사의 전리품"},
     "crystal_core": {"name": "수호자의 핵", "type": "etc", "sell": 520, "desc": "수정 수호자(스페셜)의 전리품"},
     "void_crown": {"name": "공허의 왕관 조각", "type": "etc", "sell": 900, "desc": "공허 기사단장의 전리품"},
+    "lumun_horn": {"name": "루문의 뒤틀린 뿔", "type": "etc", "sell": 6000, "desc": "마계의 대사관 루문의 전리품 — 마계의 기운이 서려 있다"},
+    "demon_seal": {"name": "마계 계약서 조각", "type": "etc", "sell": 3500, "desc": "루문이 내밀던 계약서의 찢어진 조각"},
     "titan_core": {"name": "거신의 심연핵", "type": "etc", "sell": 2500, "desc": "시련의 보스 '심연의 거신 바르노스'의 전리품 — 2차 전직의 증표"},
 // ---- 2026-12-08 DIR-005: 쿠폰 · 개발자 물약 · 펫 소환권 · 보스 전용 장비 (grade "boss" = 상점 판매 없음, 보스에게서만) ----
 // effect.timed = 시간제 버프 { key: 같은 key끼리 시간이 이어짐, stats, sec } · effect.petSummon = 펫 소환 횟수
@@ -229,6 +231,7 @@ BW.data.items = {
     "coupon_exp50": { "name":  "경험치 +50% 쿠폰 (10분)", "type":  "use", "effect":  { "timed":  { "key":  "exp50", "stats":  { "expPct":  50 }, "sec":  600 } }, "price":  0, "desc":  "10분간 획득 경험치 +50% (같은 쿠폰은 시간이 이어짐)" },
     "coupon_fd5": { "name":  "최종 데미지 +5% 물약 (10분)", "type":  "use", "effect":  { "timed":  { "key":  "fd5", "stats":  { "finalDmgPct":  5 }, "sec":  600 } }, "price":  0, "desc":  "10분간 최종 데미지 +5%" },
     "dev_fd500": { "name":  "[개발자] 파괴의 영약 (30분)", "type":  "use", "effect":  { "timed":  { "key":  "fd500", "stats":  { "finalDmgPct":  500 }, "sec":  1800 } }, "price":  0, "grade":  "admin", "desc":  "30분간 최종 데미지 +500% (개발자 특전)" },
+    "coupon_lvup": { "name": "[개발자] 레벨업 쿠폰", "type": "use", "effect": { "levelUp": 1 }, "price": 0, "grade": "admin", "desc": "사용하면 즉시 레벨 +1 (그 레벨에서 모은 경험치는 0부터 다시)" },
     "pet_ticket": { "name":  "펫 소환권", "type":  "use", "effect":  { "petSummon":  1 }, "price":  0, "desc":  "사용하면 펫 1회 소환 (확률은 펫 조련사 루루에게서 확인)" },
     "warrior_wpn_cryo": { "name":  "서리용의 검", "type":  "equip", "slot":  "weapon", "job":  "warrior", "lv":  30, "set":  "cryo", "stats":  { "atk":  92, "str":  8, "bossDmgPct":  8, "critDmgPct":  5 }, "price":  0, "grade":  "boss" },
     "mage_wpn_cryo": { "name":  "서리용의 지팡이", "type":  "equip", "slot":  "weapon", "job":  "mage", "lv":  30, "set":  "cryo", "stats":  { "atk":  92, "int":  8, "bossDmgPct":  8, "critDmgPct":  5 }, "price":  0, "grade":  "boss" },

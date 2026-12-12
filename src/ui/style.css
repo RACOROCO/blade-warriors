@@ -892,3 +892,32 @@ body.mob .w-potpick { transform-origin: 50% 0; }
 .win .pp-row.auto { min-height: 42px; }
 #touch .tb.reg { box-shadow: 0 0 0 2px #ffd34d, 0 0 10px rgba(255, 211, 77, .5); }
 #touch .tb .tb-n { position: absolute; right: 4px; bottom: 2px; font-size: 11px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; }
+
+/* =============================================================
+   2026-12-12 (DIR-020) 가방 200칸 · 분류 탭 · 상점 보유 스틸 카드 · 일괄 판매
+   ============================================================= */
+.inv-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.win .inv-tabs button { padding: 3px 8px !important; font-size: 12px !important; }
+.win .inv-tabs button.on { background: linear-gradient(180deg, #8fe8ff, #36c5ff) !important; color: #03203a !important; border-color: #bff3ff !important; }
+.inv-tabs small { font-weight: 600; opacity: .75; }
+.bag-scroll { max-height: 262px; overflow-y: auto; padding-right: 4px; }
+.inv-steel { display: flex; flex-direction: column; gap: 6px; }
+.is-big { display: flex; align-items: baseline; gap: 6px; padding: 12px 14px; border-radius: 10px; background: rgba(255, 211, 77, .08); border: 1px solid rgba(255, 211, 77, .35); }
+.is-big b { font: 800 30px var(--mono); color: var(--gold); } .is-big small { color: var(--dim); }
+.is-row { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 8px; background: rgba(127, 227, 255, .06); font-size: 13px; }
+.is-row b { font-family: var(--mono); color: #9ff0b0; }
+.sh-top { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: rgba(255, 211, 77, .08); border: 1px solid rgba(255, 211, 77, .35); margin-bottom: 8px; }
+.sh-top > span { flex: 1; color: var(--dim); font-size: 13px; }
+.sh-top b { font: 800 24px var(--mono); color: var(--gold); }
+.sh-bulk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.win .sh-bulk button { display: flex !important; flex-direction: column; align-items: center; gap: 1px; padding: 6px 8px !important; }
+.sh-bulk button small { font-weight: 600; font-size: 11px; opacity: .85; }
+.w-shop .sh-list { max-height: 380px; }
+.wm-go { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+.wm-go small { color: var(--dim); font-size: 12px; }
+.rd-aura { margin: 6px 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); font-size: 12px; line-height: 1.6; }
+.rd-aura b { color: var(--c); }
+.rd-medal { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: rgba(255, 211, 77, .1); border: 1px solid rgba(255, 211, 77, .4); font-size: 12px; }
+.rd-medal b { color: var(--gold); }
+/* DIR-020: 원정 중에는 디버프 줄을 큰 남은 시간 숫자 아래로 (루문 '마계의 공기'·'타락'은 전투 내내 떠 있어 숫자와 겹쳤음) */
+.raidbig:not(.hidden) ~ .debuffs { margin-top: 132px; }

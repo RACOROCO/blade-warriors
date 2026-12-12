@@ -125,11 +125,11 @@
     }
     // 디버프 (보스)
     const db = fx.debuffList();
-    const dk = db.map(([id, d]) => id + Math.ceil((d.until - t) / 1000)).join();
+    const dk = db.map(([id, d]) => id + d.def.name + (d.def.sec >= 9999 ? '' : Math.ceil((d.until - t) / 1000))).join();   // 방 전체 디버프(시간 무제한)는 ∞ · 타락 단계가 바뀌면 이름도 갱신
     if (last.db !== dk) {
       last.db = dk;
       $('#h-debuffs').innerHTML = db.slice(0, BW.data.balance.raid.debuffIconMax).map(([id, d]) =>
-        `<div class="dbf" style="--c:${d.def.color}" title="${esc(d.def.name)} — ${esc(d.def.desc)}"><span>${d.def.icon}</span><b>${Math.ceil((d.until - t) / 1000)}</b><small>${esc(d.def.name)}</small></div>`).join('');
+        `<div class="dbf" style="--c:${d.def.color}" title="${esc(d.def.name)} — ${esc(d.def.desc)}"><span>${d.def.icon}</span><b>${d.def.sec >= 9999 ? '∞' : Math.ceil((d.until - t) / 1000)}</b><small>${esc(d.def.name)}</small></div>`).join('');
     }
     // 시간제 쿠폰 (분 단위)
     const tl = fx.timedList(), now = Date.now();

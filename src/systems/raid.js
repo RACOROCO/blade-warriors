@@ -17,7 +17,10 @@
   function left(bid) { return Math.max(0, D().dailyEntries - (rec().cnt[bid] || 0)); }
   function clears(bid, mode) { return ((rec().clear[bid] || {})[mode]) || 0; }
   // 이전 난이도를 한 번 깨야 다음 난이도 입장 (이지는 레벨만)
-  function prevMode(mode) {
+  // DIR-020: 보스에 modeOrder가 있으면 그 순서 (거신: 시련 → 하드 → 익스트림 → 저주 · 루문: 익스트림 → 저주)
+  function prevMode(mode, bid) {
+    const B = bid && D().list[bid];
+    if (B && B.modeOrder) { const i = B.modeOrder.indexOf(mode); return i > 0 ? B.modeOrder[i - 1] : null; }
     const o = D().difficulties[mode].order;
     return Object.keys(D().difficulties).find(k => D().difficulties[k].order === o - 1) || null;
   }
@@ -25,7 +28,7 @@
     const st = S(), B = D().list[bid], m = B && B.modes[mode];
     if (!m) return '없는 난이도입니다';
     if (st.lv < m.minLv) return `Lv ${m.minLv}부터 입장할 수 있습니다`;
-    const pm = prevMode(mode);
+    const pm = prevMode(mode, bid);
     if (pm && !clears(bid, pm)) { const n = D().difficulties[pm].name; return `[${n}]${BW.util.josa(n, '을', '를').slice(n.length)} 먼저 1번 클리어하세요`; }
     if (left(bid) <= 0) return '오늘 입장 횟수를 모두 썼습니다 (자정에 초기화)';
     return '';

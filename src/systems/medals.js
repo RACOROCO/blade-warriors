@@ -25,7 +25,7 @@
         return { cur: ok ? 1 : 0, need: 1 };
       }
       case 'raid': {
-        const D = BW.data.bosses, order = D.difficulties[c.mode].order, bids = c.boss === 'any' ? Object.keys(D.list) : [c.boss];
+        const D = BW.data.bosses, order = D.difficulties[c.mode].order, bids = c.boss === 'any' ? (c.bosses || Object.keys(D.list)) : [c.boss];
         const cleared = bid => Object.entries(D.difficulties).some(([mode, d]) => d.order >= order && BW.sys.raid.clears(bid, mode) > 0);
         const n = bids.filter(cleared).length;
         return c.all ? { cur: n, need: bids.length } : { cur: n > 0 ? 1 : 0, need: 1 };

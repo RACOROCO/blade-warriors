@@ -40,6 +40,7 @@
       <p class="pt-desc">${open ? esc(d.desc) : `아직 만나지 못한 ${esc(P().grades[d.grade].name)} 펫입니다. 펫 조련사 루루에게서 소환하거나 합성으로 얻을 수 있어요.`}</p>
       <div class="pt-st"><div><span>능력치</span><b>${lock(esc(statsTxt(d.stats)))}</b></div>
         <div><span>줍기 범위</span><b>${lock(g.pickupRange + 'px')}</b></div><div><span>이동속도</span><b>${lock('캐릭터의 ' + Math.round(d.moveSpeed * 100) + '%')}</b></div>
+        ${g.attack ? `<div class="pv"><span>자동 공격</span><b>${lock(`내 공격력 ${Math.round(g.attack.mult * 100)}% · ${g.attack.every}초마다 ${g.attack.targets}마리 (치명타 등 내 능력치 적용)`)}</b></div>` : ''}
         ${d.passive ? `<div class="pv"><span>패시브${open ? ' · ' + esc(d.passive.name) : ''}</span><b>${lock(esc(d.passive.desc))}</b></div>` : ''}</div>
       ${o ? `<button class="pri" data-a="equip" data-u="${o.uid}">${st.equippedPet === o.uid ? '장착 해제' : '장착하기'}</button>` : (open ? '<p class="tip">지금은 보유하고 있지 않아요 (예전에 얻은 기록)</p>' : '')}
     </div>`;
@@ -183,18 +184,21 @@
         const q = B0.quests.find(x => x.mode === mk);
         const drops = m.drops.filter(d => d.chance < 1).map(d => `${esc(d.group ? BW.data.items.groups[d.group].name.replace(/ \(.*\)/, '') : I[d.item].name)} ${Math.round(d.chance * 100)}%`).join(' · ');
         return `<div class="rd-m${why ? ' lock' : ''}" style="--c:${DF.color}">
-          <div class="rd-mh"><b>${esc(DF.name)}</b><span>입장 Lv ${m.minLv}+ · 보스 Lv ${m.lv}</span>${cl ? `<em>클리어 ${cl}회</em>` : ''}</div>
+          <div class="rd-mh"><b>${esc(DF.name)}</b><span>입장 Lv ${m.minLv}+ · 보스 Lv ${m.lv}${m.timeLimitSec ? ` · 제한 ${Math.round(m.timeLimitSec / 60)}분` : ''}</span>${cl ? `<em>클리어 ${cl}회</em>` : ''}</div>
           <div class="rd-ms">HP <b>${U.fmt(m.hp)}</b> · 방어 ${m.def} · 방어율 ${Math.round(m.defRate * 100)}% · 공격 ${m.atk} · EXP ${U.fmt(m.exp)}</div>
           <div class="rd-md">드랍 (부위별 30% 미만): ${drops}</div>
           ${q ? `<div class="rd-q${R.questDone(q.id) ? ' done' : ''}">📜 ${esc(q.title)} — ${R.questDone(q.id) ? '완료' : `첫 클리어 보상: ${U.fmt(q.reward.steel)} 스틸 · ${q.reward.items.map(x => `${esc(I[x.id].name)} ×${x.n}`).join(' · ')}`}</div>` : ''}
           <button class="pri" data-a="enter" data-m="${mk}" ${why ? 'disabled' : ''} title="${esc(why)}">${why ? '🔒 ' + esc(why) : '입장'}</button></div>`;
       }).join('');
+      const aura = B0.aura ? `<div class="rd-aura" style="--c:${B0.aura.color}"><b>${B0.aura.icon} 방 전체: ${esc(B0.aura.name)}</b> ${esc(B0.aura.desc)}<br>${esc(B0.aura.corrupt.icon)} ${esc(B0.aura.corrupt.desc)} · 🔥 ${esc(B0.aura.cleanse.desc)}</div>` : '';
+      const medal = B0.medal && BW.data.medals ? (BW.data.medals.list.find(x => x.id === B0.medal) || null) : null;
       const debuffs = Object.values(B0.debuffs).map(d => `<span class="rd-db" style="--c:${d.color}">${d.icon} <b>${esc(d.name)}</b> ${esc(d.desc)}</span>`).join('');
-      const gims = B0.gimmicks.map(g => `<li><b>${esc(g.name)}</b> — ${esc(g.desc)}${g.modes ? ' <em>(저주 전용)</em>' : ''}${g.minHpPct ? ` <small>HP ${g.minHpPct}% 이하</small>` : ''}</li>`).join('');
+      const gims = B0.gimmicks.map(g => `<li><b>${esc(g.name)}</b> — ${esc(g.desc)}${g.modes ? ` <em>(${g.modes.map(k => esc(BD.difficulties[k].name)).join(' · ')} 전용)</em>` : ''}${g.minHpPct ? ` <small>HP ${g.minHpPct}% 이하</small>` : ''}</li>`).join('');
       const dq = BD.dailyQuest;
       return `<div class="rdw"><div class="tabs">${tabs}</div>
         <div class="rd-head" style="--c:${B0.color}"><div><b>${esc(B0.name)}</b><small>${esc(B0.title)}</small><p>${esc(B0.lore)}</p></div>
           <div class="rd-cnt">오늘 남은 입장 <b>${R.left(raidSel)}</b>/${BD.dailyEntries}<small>제한 시간 ${Math.round(BD.timeLimitSec / 60)}분 · 사망 시 실패</small></div></div>
+        ${aura}${medal ? `<div class="rd-medal">🎖 첫 처치 훈장 <b>${esc(medal.name)}</b> — ${esc(Object.entries(medal.stats).map(([k, v]) => ui.statLine(k, v)).join(' · '))}</div>` : ''}
         <div class="rd-modes">${modes}</div>
         <div class="rd-info"><div><h5>기믹</h5><ul>${gims}</ul><p class="tip">분노: HP ${B0.enrage.hpPct}% 이하에서 공격력 ×${B0.enrage.atkMult}</p></div><div><h5>디버프 (${Object.keys(B0.debuffs).length}개)</h5>${debuffs}</div></div>
         <p class="tip">📅 ${esc(dq.title)}: ${esc(dq.desc)} → ${U.fmt(dq.reward.steel)} 스틸 · 펫 소환권 ×${dq.reward.items[0].n} ${st.boss.dayQ === BW.sys.perks.today() ? '(오늘 완료)' : ''} · 다음 난이도는 앞 난이도를 1번 깨야 열립니다</p></div>`;

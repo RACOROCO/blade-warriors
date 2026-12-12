@@ -334,6 +334,45 @@
       g.fillStyle(0xffe14d, 1); g.fillCircle(w * 0.43, h * 0.14, w * 0.018); g.fillCircle(w * 0.57, h * 0.14, w * 0.018); g.fillStyle(mg, 1); g.fillCircle(w * 0.5, h * 0.12, w * 0.022);
       g.fillStyle(cr, 1); g.fillTriangle(w * 0.4, h * 0.04, w * 0.44, 0, w * 0.46, h * 0.04); g.fillTriangle(w * 0.54, h * 0.04, w * 0.56, 0, w * 0.6, h * 0.04);
     },
+    // ---- 2026-12-12 Lv 80 전용 보스 (DIR-020) — 마계의 대사관: 뿔 + 박쥐 날개 + 금장 연미복 + 곡선 마검 ----
+    envoy(g, w, h, c) {
+      const dk = shade(c, -0.6), coat = 0x1a0a1e, gold = 0xffd34d, skin = 0xc8b8d8;
+      g.fillStyle(0x000000, 0.28); g.fillEllipse(w / 2, h - 3, w * 0.7, 10);
+      // 박쥐 날개 (뒤)
+      g.fillStyle(dk, 1);
+      g.fillTriangle(w * 0.5, h * 0.32, 0, h * 0.06, w * 0.08, h * 0.52); g.fillTriangle(w * 0.5, h * 0.32, w * 0.08, h * 0.52, w * 0.2, h * 0.6);
+      g.fillTriangle(w * 0.5, h * 0.32, w, h * 0.06, w * 0.92, h * 0.52); g.fillTriangle(w * 0.5, h * 0.32, w * 0.92, h * 0.52, w * 0.8, h * 0.6);
+      g.fillStyle(c, 0.55); g.fillTriangle(w * 0.46, h * 0.34, w * 0.06, h * 0.12, w * 0.12, h * 0.46); g.fillTriangle(w * 0.54, h * 0.34, w * 0.94, h * 0.12, w * 0.88, h * 0.46);
+      // 다리 · 연미복
+      g.fillStyle(coat, 1); g.fillRect(w * 0.38, h * 0.72, w * 0.09, h * 0.28); g.fillRect(w * 0.53, h * 0.72, w * 0.09, h * 0.28);
+      g.fillTriangle(w * 0.3, h * 0.36, w * 0.7, h * 0.36, w * 0.76, h * 0.86); g.fillTriangle(w * 0.3, h * 0.36, w * 0.24, h * 0.86, w * 0.7, h * 0.36);
+      g.fillRoundedRect(w * 0.32, h * 0.3, w * 0.36, h * 0.38, 8);
+      g.fillStyle(gold, 1); g.fillRect(w * 0.49, h * 0.32, w * 0.02, h * 0.36);                          // 금장 단추줄
+      for (let i = 0; i < 4; i++) g.fillCircle(w * 0.5, h * (0.36 + i * 0.08), 2.5);
+      g.fillRect(w * 0.32, h * 0.3, w * 0.36, 3); g.fillStyle(c, 1); g.fillTriangle(w * 0.44, h * 0.3, w * 0.56, h * 0.3, w * 0.5, h * 0.4);   // 붉은 넥타이
+      // 견장
+      g.fillStyle(gold, 1); g.fillRoundedRect(w * 0.26, h * 0.29, w * 0.12, h * 0.04, 3); g.fillRoundedRect(w * 0.62, h * 0.29, w * 0.12, h * 0.04, 3);
+      // 머리 · 뿔 · 눈
+      g.fillStyle(skin, 1); g.fillRoundedRect(w * 0.38, h * 0.1, w * 0.24, h * 0.18, 10);
+      g.fillStyle(0x0a0010, 1); g.fillRect(w * 0.38, h * 0.08, w * 0.24, h * 0.05);                       // 머리카락
+      g.fillStyle(0x2a1a30, 1); g.fillTriangle(w * 0.4, h * 0.11, w * 0.3, 0, w * 0.45, h * 0.09); g.fillTriangle(w * 0.6, h * 0.11, w * 0.7, 0, w * 0.55, h * 0.09);
+      g.fillStyle(c, 1); g.fillRect(w * 0.42, h * 0.17, w * 0.06, h * 0.02); g.fillRect(w * 0.53, h * 0.17, w * 0.06, h * 0.02);
+      g.fillStyle(c, 0.3); g.fillCircle(w * 0.45, h * 0.18, 7); g.fillCircle(w * 0.56, h * 0.18, 7);
+      // 곡선 마검 (오른손)
+      g.lineStyle(Math.max(4, w * 0.035), 0xe8d8ff, 1);
+      g.beginPath(); g.moveTo(w * 0.74, h * 0.56); g.lineTo(w * 0.86, h * 0.36); g.lineTo(w * 0.9, h * 0.16); g.strokePath();
+      g.lineStyle(2, c, 0.9); g.beginPath(); g.moveTo(w * 0.76, h * 0.54); g.lineTo(w * 0.87, h * 0.36); g.strokePath();
+      g.fillStyle(gold, 1); g.fillRect(w * 0.68, h * 0.56, w * 0.14, 5);
+      g.fillStyle(coat, 1); g.fillCircle(w * 0.73, h * 0.6, w * 0.05);
+    },
+    imp(g, w, h, c) {                       // 마계 사도: 작은 날개 달린 마족
+      const dk = shade(c, -0.5);
+      g.fillStyle(dk, 1); g.fillTriangle(w * 0.5, h * 0.4, 0, h * 0.1, w * 0.18, h * 0.6); g.fillTriangle(w * 0.5, h * 0.4, w, h * 0.1, w * 0.82, h * 0.6);
+      g.fillStyle(c, 1); g.fillEllipse(w / 2, h * 0.58, w * 0.5, h * 0.56);
+      g.fillStyle(dk, 1); g.fillTriangle(w * 0.36, h * 0.36, w * 0.3, h * 0.12, w * 0.44, h * 0.32); g.fillTriangle(w * 0.64, h * 0.36, w * 0.7, h * 0.12, w * 0.56, h * 0.32);
+      g.fillStyle(0xfff0a0, 1); g.fillCircle(w * 0.43, h * 0.5, 3); g.fillCircle(w * 0.57, h * 0.5, 3);
+      g.lineStyle(2, dk, 1); g.beginPath(); g.moveTo(w * 0.5, h * 0.84); g.lineTo(w * 0.62, h * 0.98); g.lineTo(w * 0.7, h * 0.92); g.strokePath();
+    },
     seed(g, w, h, c) {                      // 심연의 알갱이(추적형 공격): 가시 달린 빛 구슬
       const lt = shade(c, 0.5);
       g.fillStyle(c, 0.3); g.fillCircle(w / 2, h / 2, w / 2);

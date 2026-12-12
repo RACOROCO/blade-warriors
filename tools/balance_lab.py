@@ -91,6 +91,9 @@ def apply_hp(res, all_rows=False):
         mm = re.compile(r'("' + r["mode"] + r'":\s*\{\s*"minLv":\s*\d+,\s*"lv":\s*\d+,\s*"hp":\s*)(\d+)').search(s, b)
         if b < 0 or not mm:
             print("  ! 못 찾음:", r["bid"], r["mode"]); continue
+        seg = s[mm.end(): s.find("}", mm.end())]
+        if '"labLock": true' in seg:      # 운영자가 정한 HP (예: 거신 시련 ×10) — 바꾸지 않음
+            print(f"  고정 {r['name']} [{r['modeName']}] HP {int(mm.group(2)):,} (labLock)"); continue
         if int(mm.group(2)) != new:
             print(f"  HP 변경 {r['name']} [{r['modeName']}] {int(mm.group(2)):,} → {new:,}")
             s = s[:mm.start(2)] + str(new) + s[mm.end(2):]

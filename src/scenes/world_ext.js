@@ -187,7 +187,7 @@
         this.time.delayedCall(120, () => {
           if (m.dead || !m.active) return;
           if (this.pet) { const f = this.add.image(this.pet.x, this.pet.y, 'fx_dot').setTint(0xff7a3c).setScale(1.4).setDepth(45); this.tweens.add({ targets: f, x: m.x, y: m.y, duration: 160, onComplete: () => f.destroy() }); }
-          this.damageMob(m, 0, { flat: this.der.statAtk * pp.dmg, noProc: true });
+          this.damageMob(m, pp.mult || 2.5, { noProc: true, pet: true });   // DIR-020: 내 공격력 비례 (치명타 등 그대로)
         });
       }
       if (pp.id === 'shadow_mark' && crit) FX().shadowMark(pp.sec);
@@ -252,6 +252,23 @@
       // 자동 줍기 (0.25초마다 1개)
       this.petPickT += dt;
       if (this.petPickT > 0.25 && !this.dead) { this.petPickT = 0; this.tryPickup(true); }
+      // 레전더리 이상 펫의 자동 공격 (DIR-020): 내 공격력 × 등급 배율, 가까운 몬스터에게 빛 구슬
+      const PA = BW.sys.pets.grade(d.grade).attack;
+      if (PA && !this.dead && (this.raid || (this.M.spawns || []).length > 0)) {
+        this.petAtkT = (this.petAtkT || 0) + dt;
+        if (this.petAtkT >= PA.every) {
+          const tg = this.mobs.filter(m => !m.dead && m.active && m.visible && Math.abs(m.x - this.pet.x) < PA.range && Math.abs(m.y - this.pet.y) < 260)
+            .sort((a, b) => Math.abs(a.x - this.pet.x) - Math.abs(b.x - this.pet.x)).slice(0, PA.targets);
+          if (tg.length) {
+            this.petAtkT = 0;
+            const col = U.hex(BW.sys.pets.grade(d.grade).color);
+            tg.forEach((m, i) => {
+              const f = this.add.image(this.pet.x, this.pet.y, 'fx_dot').setTint(col).setScale(1.6).setDepth(45).setBlendMode(Phaser.BlendModes.ADD);
+              this.tweens.add({ targets: f, x: m.x, y: m.y, duration: 180 + i * 40, onComplete: () => { f.destroy(); if (!m.dead && m.active) { this.burst(m.x, m.y, col, 6, 40); this.damageMob(m, PA.mult, { noProc: true, pet: true }); } } });
+            });
+          }
+        }
+      }
       // 주기형 패시브
       const pp = d.passive; if (!pp || this.dead) return;
       // 광역 공격형 펫 패시브는 몬스터가 나오는 맵(사냥터 · 보스 원정)에서만 발동 — 마을에서는 발동 안 함 (2026-12-11)
@@ -266,7 +283,7 @@
           const beam = this.add.rectangle(880, 360, 1760, 160, 0xff5a4e, 0.35).setScrollFactor(0).setDepth(44).setBlendMode(Phaser.BlendModes.ADD);
           this.tweens.add({ targets: beam, alpha: 0, scaleY: 2, duration: 600, onComplete: () => beam.destroy() });
           this.floatText(this.pet.x, this.pet.y - 40, '고대의 숨결!', '#ff8a6a', 22);
-          this.mobs.forEach(m => { if (!m.dead && m.x > L && m.x < R) this.damageMob(m, 0, { flat: this.der.statAtk * pp.dmg, noProc: true }); });
+          this.mobs.forEach(m => { if (!m.dead && m.x > L && m.x < R) this.damageMob(m, pp.mult || 8, { noProc: true, pet: true }); });
         }
       }
     },
@@ -324,7 +341,7 @@
       fx.debuffList().forEach(([, d]) => { if (d.def.dotPct && t - d.tick >= 1000) { d.tick += 1000; this.pctHurt(d.def.dotPct, d.def.color); } });
       if (this.doomUntil && t >= this.doomUntil) {
         this.doomUntil = 0;
-        const air = !this.onGround();
+        const air = !this.onGround() || !!(this.inCleanse && this.inCleanse());   // 정화의 불꽃 위도 절반 (루문, world_lumun.js)
         this.cameras.main.shake(200, 0.01); this.burst(p.x, p.y, 0xff4d6d, 24, 120);
         this.floatText(p.x, p.y - 80, air ? '표식 폭발 (공중 회피 · 피해 절반)' : '표식 폭발!', '#ff8aa0', 20);
         this.pctHurt((this.doomPct || 35) * (air ? 0.5 : 1));

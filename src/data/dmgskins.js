@@ -12,6 +12,13 @@ BW.data.dmgskins = {
   "size": { "min": 0.8, "max": 1.2, "step": 0.1, "default": 1 },
   // 몬스터 머리 위 여백(px)과, 연타로 숫자가 쌓일 때 한 줄 높이(px, 크기 100% 기준)
   "headGap": 10, "stackGap": 40,
+  // 해방 스킨 (DIR-020): 해방 게이지를 터뜨린 동안에는 고른 스킨 대신 이 모양 — 평소보다 특별하게
+  //   fill 3색(위·가운데·아래) · edge2 = 바깥 두 번째 테두리(이중 테두리) · burst = 치명타 때 뒤에서 터지는 빛 2색 · pop = 튀어나오는 크기
+  "liberation": {
+    "name": "해방", "desc": "해방 중에만 — 금빛 이중 테두리 숫자 · 치명타는 보랏빛 왕관 폭발",
+    "normal": { "fill": ["#ffffff", "#ffe27a", "#ff9a1a"], "edge": "#4a1400", "edge2": "#ffe9a0", "glow": "#ffb020", "cell": 5, "pop": 1.35 },
+    "crit": { "fill": ["#ffffff", "#ff9cf2", "#a020ff"], "edge": "#22003a", "edge2": "#ffd34d", "glow": "#ff3ad8", "cell": 6, "pop": 2.4, "burst": ["#ffd34d", "#ff3ad8"] }
+  },
   "list": {
     "basic": {
       "name": "기본", "desc": "흰 숫자 · 다홍 치명타",

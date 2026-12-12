@@ -65,6 +65,7 @@
   }
   function hasFlag(flag) { return debuffList().some(([, d]) => d.def[flag]); }
   function shortenFreeze(ms) { debuffList().forEach(([, d]) => { if (d.def.freeze) d.until -= ms; }); }
+  function removeDebuff(id) { if (rt.debuffs[id]) { delete rt.debuffs[id]; BW.bus.emit('stats'); } }   // DIR-020: 정화의 불꽃 등
   function clearDebuffs() { rt.debuffs = {}; BW.bus.emit('stats'); }
   function clearRuntime() { rt.debuffs = {}; rt.shadow = 0; }   // 맵 이동 시 (해방은 유지)
 
@@ -89,7 +90,7 @@
 
   BW.sys.fx = {
     rt, useTimed, timedList, libCfg, libActive, gauge, gainLib, liberate, libEnd,
-    addDebuff, debuffList, hasFlag, shortenFreeze, clearDebuffs, clearRuntime, shadowMark,
+    addDebuff, removeDebuff, debuffList, hasFlag, shortenFreeze, clearDebuffs, clearRuntime, shadowMark,
     mods, potionMult, stateKey,
     paidActive: () => !!(S() && S().lib.paidUntil > Date.now())
   };

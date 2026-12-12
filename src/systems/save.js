@@ -44,7 +44,10 @@
     if (st.adv >= 3 && !(BW.data.balance.advTiers || []).includes(3)) st.adv = 2;
     if (st.flags && st.flags.trial3) { st.flags.trial2 = true; delete st.flags.trial3; }
     st.slotMap = st.slotMap || {};
-    st.potSlots = st.potSlots || {};      // DIR-019: 1·2번 물약 칸에 등록한 포션                 // 스킬 키 배치 { 칸: 스킬ID } — 비어 있으면 기본 배치
+    st.potSlots = st.potSlots || {};
+    // DIR-020: 가방 24칸 → balance.inventorySize(200)칸. 이미 있는 물건 자리는 그대로, 뒤에 빈칸만 붙인다
+    const BAG = BW.data.balance.inventorySize || 24;
+    if (Array.isArray(st.bag) && st.bag.length < BAG) st.bag = st.bag.concat(new Array(BAG - st.bag.length).fill(null));      // DIR-019: 1·2번 물약 칸에 등록한 포션                 // 스킬 키 배치 { 칸: 스킬ID } — 비어 있으면 기본 배치
     st.flags = st.flags || {};
     st.flags.perks = st.flags.perks || {};
     st.settings = Object.assign({ guideOpen: true, questAlpha: 0.92, questMini: false }, st.settings || {});

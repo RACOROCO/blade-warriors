@@ -30,8 +30,10 @@
       boss.setFlipX(true);
       const t = now(), next = {};
       BB.gimmicks.forEach((g, i) => { next[g.id] = t + 4000 + i * 2300; });
-      this.raid = { bid: cur.bid, mode: cur.mode, BB, Mo, DF, boss, start: t, limit: BD.timeLimitSec * 1000, next, enraged: false, ended: false, dealt: 0, hazards: [], blizzardUntil: 0, songAt: 0 };
-      BW.bus.emit('banner', `${BB.name}`, `[${DF.name}] ${BB.title} · 제한 ${Math.round(BD.timeLimitSec / 60)}분`, 'boss', [BB.lore, '붉은 표식 = 곧 공격 · 점프와 발판으로 피하세요']);
+      const limSec = Mo.timeLimitSec || BD.timeLimitSec;      // DIR-020: 난이도별 제한 시간 (거신 시련 10분)
+      this.raid = { bid: cur.bid, mode: cur.mode, BB, Mo, DF, boss, start: t, limit: limSec * 1000, next, enraged: false, ended: false, dealt: 0, hazards: [], blizzardUntil: 0, songAt: 0 };
+      BW.bus.emit('banner', `${BB.name}`, `[${DF.name}] ${BB.title} · 제한 ${Math.round(limSec / 60)}분`, 'boss', [BB.lore, '붉은 표식 = 곧 공격 · 점프와 발판으로 피하세요']);
+      if (BB.aura && this.auraStart) this.auraStart(this.raid);   // 방 전체 디버프 (world_lumun.js)
       SND('v_boss'); SND('roar');
       BW.sys.audio && !BW.sys.fx.libActive() && BW.sys.audio.bgm('boss');
       this.bossNear = true;
@@ -41,6 +43,7 @@
     raidAI(m, t, dx, adx, ground) {
       const sp = m.D.speed * (this.raid && this.raid.enraged ? this.raid.BB.enrage.speedMult : 1);
       if (m.D.minion) { m.setVelocityX(adx > 14 ? Math.sign(dx) * sp : 0); return; }
+      if (m.D.ai && this['ai_' + m.D.ai]) { this['ai_' + m.D.ai](m, t, dx, adx, ground, sp); return; }   // 보스 전용 움직임 (루문: world_lumun.js)
       if (t < (m.castUntil || 0)) { m.setVelocityX(0); return; }
       // 거대 보스(폭 400+, 시련의 거신): 몸 절반 + 60px 앞에서 멈춘다 — 플레이어를 몸으로 덮어 버리지 않게 · 몸에 닿는 피해는 35%
       const big = m.D.w >= 400;
@@ -98,6 +101,7 @@
         if (this.dead) return;
         const fn = this['g_' + g.id]; if (fn) fn.call(this, g, r);
       });
+      if (r.BB.aura && this.auraUpdate) this.auraUpdate(t, dt, r);
       // 위험 지역 (매 프레임 판정)
       r.hazards = r.hazards.filter(h => { if (t > h.until) { h.end && h.end(); return false; } h.tick(t, dt); return true; });
     },
@@ -248,6 +252,7 @@
       this.mobs.forEach(x => { if (x.D.minion && !x.dead) { x.dead = true; x.body.enable = false; this.tweens.add({ targets: x, alpha: 0, duration: 300, onComplete: () => x.setVisible(false) }); } });
       r.hazards.forEach(h => h.end && h.end()); r.hazards = [];
       BW.sys.fx.clearDebuffs(); this.doomUntil = 0;
+      if (this.auraEnd) this.auraEnd(r);
       const got = BW.sys.raid.clear(sec);
       BW.bus.emit('banner', '원정 성공!', `[${r.DF.name}] ${r.BB.name} 처치 · ${Math.floor(sec / 60)}분 ${Math.round(sec % 60)}초`, 'boss', got.length ? got : ['드랍된 장비를 줍고 왼쪽 포털로 귀환하세요']);
       BW.ui.hud.raidTimer && BW.ui.hud.raidTimer(null);
@@ -258,6 +263,7 @@
       const r = this.raid; if (!r || r.ended) return;
       r.ended = true;
       r.hazards.forEach(h => h.end && h.end()); r.hazards = [];
+      if (this.auraEnd) this.auraEnd(r);
       BW.ui.hud.raidTimer && BW.ui.hud.raidTimer(null);
       BW.sys.raid.leave();
       if (silent) return;

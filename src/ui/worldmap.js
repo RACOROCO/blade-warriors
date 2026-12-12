@@ -288,6 +288,23 @@
     if (g <= 3) return ['hard', '도전'];
     return ['risk', '위험'];
   }
+  // 바로가기 (DIR-020): 지도에서 고른 사냥터로 즉시 이동 — 도착 위치는 그 맵으로 들어가는 포털의 도착점
+  function entryPoint(id) {
+    if (id === 'village') return { x: 1100 };
+    let best = null;
+    Object.values(BW.data.maps).forEach(m => m.portals.forEach(p => { if (p.to === id && (!best || p.reqLv > best.reqLv)) best = p; }));
+    return best ? { x: best.toX, y: best.toY } : { x: 140 };
+  }
+  function goBlock(id) {
+    const st = S(), w = BW.world;
+    if (!w) return '게임 화면에서만 이동할 수 있어요';
+    if (w.M.arena || (BW.sys.raid && BW.sys.raid.current())) return '보스 원정 중에는 이동할 수 없어요';
+    if (id === st.map) return '지금 있는 곳이에요';
+    if (st.lv < entryLv(id)) return `Lv ${entryLv(id)}부터 갈 수 있어요`;
+    const cost = (BW.data.balance.mapWarp || {}).steel || 0;
+    if (st.steel < cost) return `${BW.data.items.currency.name}이 부족해요 (${U.fmt(cost)})`;
+    return '';
+  }
   const stars5 = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
   const worldOf = id => Math.max(0, W().findIndex(w => w.maps.includes(id)));
 
@@ -355,6 +372,7 @@
         <div class="wm-route">${cards}</div>
         <div class="wm-body">
           <div class="wm-det"><div class="wm-dh"><div class="wm-big">${ui.mapArt(sel)}</div><div><h4>${esc(m.name)}</h4><small class="wm-lv">권장 Lv ${m.lv[0]}~${m.lv[1]} · 입장 Lv ${entryLv(sel)}</small>
+            ${(() => { const why = goBlock(sel), cost = (BW.data.balance.mapWarp || {}).steel || 0; return `<div class="wm-go"><button class="pri" data-a="mgo" data-id="${sel}" ${why ? 'disabled' : ''}>🚀 바로가기${cost ? ` · ◆${U.fmt(cost)}` : ''}</button>${why ? `<small>${esc(why)}</small>` : '<small>누르면 이 맵으로 바로 이동</small>'}</div>`; })()}
             <p>${esc(m.desc || '')}</p><p class="mood">분위기: ${esc(m.mood || '')}${bgm ? ` · BGM ${esc(bgm)}` : ''}</p></div></div>
             ${lineup}
             ${mobRows ? `<table class="wm-t"><thead><tr><th>출현 몬스터</th><th>레벨</th><th>HP</th><th>공격</th><th>수</th><th>내 기준 난이도</th></tr></thead><tbody>${mobRows}</tbody></table>` : '<div class="empty">몬스터가 없는 안전 지대입니다 · 상점 · 전직 · 퀘스트 · 펫 · 보스 원정</div>'}
@@ -366,6 +384,17 @@
     },
     onClick(e) {
       const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+      if (b.dataset.a === 'mgo') {
+        const id = b.dataset.id, why = goBlock(id);
+        if (why) { BW.bus.emit('toast', why, 'warn'); return; }
+        const cost = (BW.data.balance.mapWarp || {}).steel || 0;
+        if (cost) { S().steel -= cost; BW.bus.emit('stats'); }
+        const p = entryPoint(id);
+        ui.closeAll(); ui.sfx('portal');
+        BW.world.leaving = false; BW.world.changeMap(id, p.x, p.y);
+        BW.bus.emit('toast', `${BW.data.maps[id].name}(으)로 이동`, 'ok');
+        return;
+      }
       if (b.dataset.a === 'msel') { mapSel = b.dataset.id; ui.sfx('ui'); ui.rerender(['map']); }
       if (b.dataset.a === 'wpg') { page = Math.max(0, Math.min(W().length - 1, page + +b.dataset.d)); mapSel = null; ui.sfx('ui'); ui.rerender(['map']); }
     },

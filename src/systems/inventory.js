@@ -83,6 +83,15 @@
     if (e.hp) { if (st.hp >= d.maxHp && !e.mp) { BW.bus.emit('toast', 'HP가 이미 가득합니다', 'info'); return false; } st.hp = Math.min(d.maxHp, st.hp + Math.round(e.hp * pm)); }
     if (e.mp) { if (st.mp >= d.maxMp && !e.hp) { BW.bus.emit('toast', 'MP가 이미 가득합니다', 'info'); return false; } st.mp = Math.min(d.maxMp, st.mp + Math.round(e.mp * pm)); }
     if (e.warp && BW.world && BW.world.mapId === e.warp && !BW.world.M.arena) { BW.bus.emit('toast', '이미 마을에 있습니다', 'info'); return false; }
+    // 레벨업 쿠폰 (DIR-020): 지금 레벨의 남은 경험치를 채워 1레벨 올린다 (새 레벨의 경험치는 0부터)
+    if (e.levelUp) {
+      const C = BW.sys.char;
+      if (st.lv >= BW.data.balance.levelCap) { BW.bus.emit('toast', `이미 최고 레벨(Lv ${BW.data.balance.levelCap})입니다`, 'info'); return false; }
+      removeAt(idx, 1);
+      for (let k = 0; k < e.levelUp && st.lv < BW.data.balance.levelCap; k++) C.gainExp(Math.max(1, C.needExp(st.lv) - st.exp));
+      BW.bus.emit('toast', `${it.name} 사용 — Lv ${st.lv}`, 'ok'); BW.bus.emit('stats'); BW.sys.save.persist();
+      return true;
+    }
     if (e.petSummon) { BW.ui.open && BW.ui.open('petshop'); return false; }   // 소환권은 펫 조련사 창에서 사용 (가방에서 누르면 창이 열림)
     removeAt(idx, 1);
     if (e.hp || e.mp) { BW.bus.emit('potion', Object.assign({ mult: pm }, e)); BW.sys.quest.notify('potion'); }
@@ -170,6 +179,26 @@
     S().bag.forEach((b, i) => { if (b && item(b.id).type === 'etc') g += sell(i); });
     return g;
   }
+  // ---- 가방 분류 (DIR-020): 장비 · 포션 · 몬스터 드롭(전리품) · 특수(귀환서 · 쿠폰 · 소환권 등) ----
+  function category(id) {
+    const it = item(id); if (!it) return 'special';
+    if (it.type === 'equip') return 'equip';
+    if (it.type === 'etc') return 'drop';
+    if (it.type === 'use' && it.effect && (it.effect.hp || it.effect.mp)) return 'potion';
+    return 'special';
+  }
+  // 다른 직업 전용 장비 (공용 · 관리자 · 개발자 장비는 제외) — 상점 일괄 판매용
+  const otherJobEquip = id => { const it = item(id); return it && it.type === 'equip' && it.job !== 'all' && it.job !== S().job && it.grade !== 'admin'; };
+  // 일괄 판매 미리 보기 { n: 칸 수, steel: 받을 스틸 }
+  function sellPreview(kind) {
+    const pick = kind === 'other' ? (b => otherJobEquip(b.id)) : (b => item(b.id).type === 'etc');
+    return S().bag.reduce((a, b) => { if (b && pick(b)) { a.n += b.n; a.steel += sellPrice(b.id) * b.n; } return a; }, { n: 0, steel: 0 });
+  }
+  function sellAllOther() {
+    let g = 0;
+    S().bag.forEach((b, i) => { if (b && otherJobEquip(b.id)) g += sell(i); });
+    return g;
+  }
 
-  BW.sys.inv = { add, count, freeSlots, removeAt, equip, equipBlock, unequip, use, quickPotion, isPotion, potSlot, setPotSlot, potShown, sellPrice, buy, sell, sellAllEtc, item };
+  BW.sys.inv = { add, count, freeSlots, removeAt, equip, equipBlock, unequip, use, quickPotion, isPotion, potSlot, setPotSlot, potShown, sellPrice, buy, sell, sellAllEtc, sellAllOther, sellPreview, category, item };
 })();

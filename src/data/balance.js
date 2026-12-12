@@ -50,7 +50,9 @@ BW.data.balance = {
   "physics": { "gravity": 1500, "speed": 230, "jump": 640, "invulnMs": 900, "knockback": 220 },
   "pickupRange": 70,
   "interactRange": 90,
-  "inventorySize": 24,
+// 가방 칸 수 (DIR-020: 24 → 200) · mapWarp.steel = 월드 지도 바로가기 비용 (0 = 무료)
+  "inventorySize": 200,
+  "mapWarp": { "steel": 0 },
   "autoSaveSec": 10,
 // 상점에 되팔 때 가격 비율
   "sellRatio": 0.4,

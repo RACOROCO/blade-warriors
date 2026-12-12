@@ -51,6 +51,9 @@
 
   // ================= 가방 =================
   let invSel = null; // { bag: 번호 } 또는 { eq: 부위 }
+  // 가방 분류 탭 (DIR-020) — 전체 · 장비 · 포션 · 몬스터 드롭 · 특수 · 스틸
+  let invTab = 'all';
+  const INV_TABS = [['all', '전체'], ['equip', '장비'], ['potion', '포션'], ['drop', '몬스터 드롭'], ['special', '특수'], ['steel', '◆ 스틸']];
   ui.registerWindow('inven', {
     title: '가방 · 장비', key: 'inven', cls: 'w-inven',
     render() {
@@ -59,12 +62,27 @@
         const id = st.equip[s];
         return `<div class="eqs${invSel && invSel.eq === s ? ' sel' : ''}${id ? '' : ' none'}" data-a="eqsel" data-slot="${s}">${id ? ui.icon(id) : ui.slotIcon(s)}<small>${slots[s]}</small></div>`;
       }).join('');
-      const used = st.bag.filter(Boolean).length;
-      const bag = st.bag.map((b, i) => {
+      const used = st.bag.filter(Boolean).length, cat = id => BW.sys.inv.category(id);
+      const cnt = {}; st.bag.forEach(b => { if (b) cnt[cat(b.id)] = (cnt[cat(b.id)] || 0) + 1; });
+      const tabs = `<div class="inv-tabs">${INV_TABS.map(([k, n]) => `<button data-a="invtab" data-t="${k}" class="${invTab === k ? 'on' : ''}">${n}${k === 'all' ? ` <small>${used}</small>` : k === 'steel' ? '' : cnt[k] ? ` <small>${cnt[k]}</small>` : ''}</button>`).join('')}</div>`;
+      const cellHtml = (b, i) => {
         if (!b) return `<div class="cell empty" data-a="bagsel" data-i="${i}"></div>`;
         const it = item(b.id), blocked = it.type === 'equip' && BW.sys.inv.equipBlock(it);
         return `<div class="cell${invSel && invSel.bag === i ? ' sel' : ''}${blocked ? ' no' : ''}" data-a="bagsel" data-i="${i}" title="${esc(it.name)}">${ui.icon(b.id)}${b.n > 1 ? `<b class="n">${b.n}</b>` : ''}${better(it) ? '<i class="up">▲</i>' : ''}${potBadge(b.id)}</div>`;
-      }).join('');
+      };
+      let bag;
+      if (invTab === 'steel') {
+        // 스틸 탭: 보유 스틸과 '팔면 얼마' 요약 (판매는 상점 모모에게서)
+        const pd = BW.sys.inv.sellPreview('etc'), po = BW.sys.inv.sellPreview('other');
+        bag = `<div class="inv-steel"><div class="is-big"><span class="cur">◆</span><b>${U.fmt(st.steel)}</b><small>${CUR().name}</small></div>
+          <div class="is-row"><span>몬스터 드롭 아이템 ${U.fmt(pd.n)}개를 팔면</span><b>+${U.fmt(pd.steel)}</b></div>
+          <div class="is-row"><span>다른 직업 장비 ${U.fmt(po.n)}개를 팔면</span><b>+${U.fmt(po.steel)}</b></div>
+          <p class="tip">마을 상인 모모 → 상점 맨 위 버튼으로 한 번에 팔 수 있어요</p></div>`;
+      } else if (invTab === 'all') bag = `<div class="bag-grid">${st.bag.map(cellHtml).join('')}</div>`;
+      else {
+        const list = st.bag.map((b, i) => b && cat(b.id) === invTab ? cellHtml(b, i) : '').join('');
+        bag = list ? `<div class="bag-grid">${list}</div>` : '<div class="empty">이 분류의 아이템이 없어요</div>';
+      }
       let det = '<div class="empty">아이템을 누르면 정보가 보입니다<br><small>두 번 누르면 바로 장착/사용</small></div>';
       if (invSel && invSel.bag != null && st.bag[invSel.bag]) {
         const id = st.bag[invSel.bag].id, it = item(id);
@@ -78,7 +96,7 @@
       return `<div class="inv">
         <div class="inv-eq"><h4>착용 장비</h4><div class="eq-grid">${eq}</div>
           <div class="eq-sum">장비 합계<br><b>공격력 +${es.atk || 0}</b> · <b>방어력 +${es.def || 0}</b>${es.hp ? ` · HP +${es.hp}` : ''}</div></div>
-        <div class="inv-bag"><h4>가방 <small>${used} / ${st.bag.length}</small></h4><div class="bag-grid">${bag}</div></div>
+        <div class="inv-bag"><h4>가방 <small>${used} / ${st.bag.length}칸</small></h4>${tabs}<div class="bag-scroll">${bag}</div></div>
         <div class="inv-det">${det}</div>
         <div class="inv-foot"><span class="cur">◆</span> ${U.fmt(st.steel)} <small>${CUR().name}</small></div>
       </div>`;
@@ -86,6 +104,7 @@
     onClick(e) {
       const b = e.target.closest('[data-a]'); if (!b) return;
       const a = b.dataset.a, st = S();
+      if (a === 'invtab') { invTab = b.dataset.t; invSel = null; ui.rerender(['inven']); return; }
       if (a === 'bagsel') {
         const i = +b.dataset.i; if (!st.bag[i]) { invSel = null; ui.rerender(['inven']); return; }
         if (e.detail >= 2 && invSel && invSel.bag === i) { quickUse(i); return; }
@@ -366,10 +385,15 @@
         }).join('') + soon.map(s => `<div class="shr soon">${ui.icon(s.id)}<div class="sh-i"><b>${esc(item(s.id).name)}</b><small>Lv ${s.unlockLv}이 되면 입고</small></div></div>`).join('');
       } else {
         const rows = st.bag.map((b, i) => b && { b, i, it: item(b.id) }).filter(Boolean);
-        body = `<div class="sell-all"><button class="pri" data-a="sellall">잡템 모두 판매</button><small>장비·포션은 하나씩 판매</small></div>` +
+        body = `<div class="sell-all"><small>장비 · 포션은 하나씩 판매 (몬스터 드롭 아이템 · 다른 직업 장비는 위 버튼으로 한 번에)</small></div>` +
           (rows.length ? rows.map(({ b, i, it }) => `<div class="shr">${ui.icon(b.id)}<div class="sh-i"><b>${esc(it.name)}${b.n > 1 ? ' ×' + b.n : ''}</b><small>${TYPE_NAME[it.type]}</small></div><div class="sh-p"><span class="cur">◆</span>${U.fmt(BW.sys.inv.sellPrice(b.id) * b.n)}</div><div class="sh-b"><button data-a="sell" data-i="${i}">판매</button></div></div>`).join('') : '<div class="empty">팔 물건이 없어요</div>');
       }
-      return `<div class="shw">${tabs}<div class="sh-list">${body}</div><div class="inv-foot"><span class="cur">◆</span> ${U.fmt(st.steel)} <small>${CUR().name}</small></div></div>`;
+      // 보유 스틸 카드 (DIR-020: 스탯창 '남은 포인트' 카드처럼 맨 위에 크게) + 일괄 판매
+      const pd = BW.sys.inv.sellPreview('etc'), po = BW.sys.inv.sellPreview('other');
+      const top = `<div class="sh-top"><span>보유 ${CUR().name}</span><b><span class="cur">◆</span>${U.fmt(st.steel)}</b></div>
+        <div class="sh-bulk"><button class="pri" data-a="sellall" ${pd.n ? '' : 'disabled'}>몬스터 드롭 아이템 일괄 판매<small>${pd.n ? `${U.fmt(pd.n)}개 · +${U.fmt(pd.steel)}` : '팔 것 없음'}</small></button>
+          <button data-a="sellother" ${po.n ? '' : 'disabled'}>다른 직업 장비 일괄 판매<small>${po.n ? `${U.fmt(po.n)}개 · +${U.fmt(po.steel)}` : '팔 것 없음'}</small></button></div>`;
+      return `<div class="shw">${top}${tabs}<div class="sh-list">${body}</div></div>`;
     },
     onClick(e) {
       const b = e.target.closest('[data-a]'); if (!b) return;
@@ -377,7 +401,8 @@
       if (a === 'tab') { shopTab = b.dataset.t; ui.rerender(['shop']); }
       if (a === 'buy') BW.sys.inv.buy(b.dataset.id, +b.dataset.n);
       if (a === 'sell') { const it = item(S().bag[+b.dataset.i].id); const g = BW.sys.inv.sell(+b.dataset.i); BW.bus.emit('toast', `${it.name} 판매 +${U.fmt(g)} ${CUR().name}`, 'ok'); }
-      if (a === 'sellall') { const g = BW.sys.inv.sellAllEtc(); BW.bus.emit('toast', g ? `잡템 판매 +${U.fmt(g)} ${CUR().name}` : '팔 잡템이 없어요', g ? 'ok' : 'info'); }
+      if (a === 'sellall') { const g = BW.sys.inv.sellAllEtc(); if (g) ui.sfx('coin'); BW.bus.emit('toast', g ? `몬스터 드롭 아이템 일괄 판매 +${U.fmt(g)} ${CUR().name}` : '팔 몬스터 드롭 아이템이 없어요', g ? 'ok' : 'info'); }
+      if (a === 'sellother') { const g = BW.sys.inv.sellAllOther(); if (g) ui.sfx('coin'); BW.bus.emit('toast', g ? `다른 직업 장비 일괄 판매 +${U.fmt(g)} ${CUR().name}` : '팔 장비가 없어요', g ? 'ok' : 'info'); }
     },
     onOpen() { shopTab = 'buy'; },
     onClose() { const st = S(); if (st) st.flags.shopSeenLv = st.lv; }

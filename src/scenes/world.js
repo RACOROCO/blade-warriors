@@ -756,7 +756,7 @@
       if (m.D.seeker) { this.seedPop(m); return; }          // 알갱이는 닿으면 터진다
       this.aggroOn(m);                        // 서로 피해를 주고받는 동안은 추적 유지
       this.hurt(m.D.atk * (m.state === 'charge' ? 1.6 : 1) * (m.atkMult || 1), m.x);
-      if (m.D.minion && this.raid) this.raidDebuff('cursedPotion');    // 역병 구울: 썩은 물약
+      if (m.D.minion && this.raid) this.raidDebuff(m.D.hitDebuff || 'cursedPotion');    // 하수인: 데이터의 hitDebuff (역병 구울 = 썩은 물약 · 마계 사도 = 마기 침식)
     }
 
     // 받는 피해 = 공격 × (1 − 방어/(방어+defK)) × (1 − 피해감소 버프)

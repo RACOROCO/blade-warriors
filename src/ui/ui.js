@@ -357,7 +357,7 @@
       w.el.addEventListener('pointerdown', () => { w.el.style.zIndex = ++zTop; });
     }
     w.arg = arg;
-    if (!stack.includes(name)) { stack.push(name); ui.sfx('open'); }
+    if (!stack.includes(name)) { stack.push(name); ui.sfx('open'); w.el.innerHTML = ''; }   // 새로 열 때는 스크롤을 맨 위부터
     w.el.style.display = '';
     w.el.style.zIndex = ++zTop;
     renderWin(name);
@@ -371,10 +371,31 @@
   };
   ui.toggle = name => ui.isOpen(name) ? ui.close(name) : ui.open(name);
   ui.closeAll = names => stack.slice().forEach(n => { if (!names || names.includes(n)) ui.close(n); });
+  // 창을 다시 그려도 스크롤 위치는 그대로 (DIR-020: 아래쪽 스킬 레벨업 · 상점 구매/판매 때 맨 위로 튀던 문제)
+  //   스크롤되는 칸을 '클래스 이름 + 같은 이름 중 몇 번째'로 기억했다가 새로 그린 뒤 같은 칸에 되돌린다
+  function scrollSnap(root) {
+    const out = [];
+    if (root.scrollTop) out.push(['', 0, root.scrollTop]);
+    root.querySelectorAll('*').forEach(el => {
+      if (el.scrollTop > 0 && el.className && typeof el.className === 'string') {
+        const sel = '.' + el.className.trim().split(/\s+/)[0];
+        out.push([sel, [...root.querySelectorAll(sel)].indexOf(el), el.scrollTop]);
+      }
+    });
+    return out;
+  }
+  function scrollRestore(root, snap) {
+    snap.forEach(([sel, i, top]) => {
+      const el = sel ? root.querySelectorAll(sel)[i] : root;
+      if (el) el.scrollTop = top;
+    });
+  }
   function renderWin(name) {
     const w = wins[name]; if (!w || !w.el || !ui.isOpen(name)) return;
     const key = w.def.key ? `<kbd>${esc(BW.sys.input.keyName(w.def.key))}</kbd>` : '';
+    const snap = w.el.innerHTML ? scrollSnap(w.el) : [];
     w.el.innerHTML = `<div class="win-h"><b>${esc(typeof w.def.title === 'function' ? w.def.title(w.arg) : w.def.title)}</b>${key}<button class="win-x" aria-label="닫기">×</button></div><div class="win-b">${w.def.render(w.arg)}</div>`;
+    if (snap.length) scrollRestore(w.el, snap);
   }
   ui.rerender = names => (names || stack.slice()).forEach(renderWin);
 
