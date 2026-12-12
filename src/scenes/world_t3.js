@@ -1,6 +1,6 @@
 // =============================================================
-// world_t3.js — 3차 전직 · 심연 세계 (DIR-017, 2026-12-12)
-//   1) 3차 스킬 'pillar' 공격: 앞(또는 둘레) + 내 위·아래 층까지 덮는 세로로 긴 범위
+// world_t3.js — 2차 전직 · 심연 세계 (DIR-017, 2026-12-12 · 파일 이름의 t3은 처음 '3차'로 만들 때 이름 그대로)
+//   1) 2차 스킬 'pillar' 공격: 앞(또는 둘레) + 내 위·아래 층까지 덮는 세로로 긴 범위
 //   2) 지하 맵: 뚫고 지나갈 수 없는 지각(solids) · 지하 어둠 배경(cave) · '↓ 지하로' 안내
 //   3) 스페셜 몬스터: shield(주변 보호막) · split(죽으면 분열) · blink(순간이동 + 시선 레이저)
 //   4) 시련 보스 '심연의 거신 바르노스': 끝까지 따라오는 알갱이(체력 있음) · 대지 분쇄 · 공허의 시선 · 심연 낙하 · 낙인
@@ -15,7 +15,7 @@
   const SND = n => BW.sys.audio && BW.sys.audio.play(n);
   const ADD = () => Phaser.BlendModes.ADD;
 
-  // 3차 스킬 연출 종류: fall(위에서 쏟아짐) · rise(아래에서 솟음) · ring(맞은 자리에 원) · beam(굵은 세로 광선)
+  // 2차 스킬 연출 종류: fall(위에서 쏟아짐) · rise(아래에서 솟음) · ring(맞은 자리에 원) · beam(굵은 세로 광선)
   const PFX = {
     blades: 'fall', stars: 'fall', arrows: 'fall', bladerain: 'fall',
     quake: 'rise', depth: 'rise', thunder: 'ring', vortex: 'ring', shadowmark: 'ring', skybeam: 'beam'
@@ -81,8 +81,8 @@
     },
 
     // ---------------------------------------------------------
-    // 3차 스킬: pillar — 앞쪽 range(around면 양옆) × 위로 vUp · 아래로 vDown
-    //   2차까지의 스킬은 내 높이 ±100px 정도만 맞지만, 3차는 위·아래 층(220px 간격)까지 닿는다
+    // 2차 스킬: pillar — 앞쪽 range(around면 양옆) × 위로 vUp · 아래로 vDown
+    //   1차까지의 스킬은 내 높이 ±100px 정도만 맞지만, 2차는 위·아래 층(220px 간격)까지 닿는다
     // ---------------------------------------------------------
     pillarBox(s) {
       const p = this.player, f = this.facing, r = s.range;

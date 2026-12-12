@@ -79,6 +79,15 @@ BW.data.items = {
     "admin_shoes": { "name": "권능의 장화", "type": "equip", "slot": "shoes", "job": "all", "lv": 1, "set": "admin", "stats": { "def": 20, "speed": 20, "jumpPct": 10 }, "price": 0, "grade": "admin" },
     "admin_necklace": { "name": "권능의 목걸이", "type": "equip", "slot": "necklace", "job": "all", "lv": 1, "set": "admin", "stats": { "str": 15, "dex": 15, "int": 15, "luk": 15, "hp": 200, "mp": 100 }, "price": 0, "grade": "admin" },
     "admin_ring": { "name": "권능의 반지", "type": "equip", "slot": "ring", "job": "all", "lv": 1, "set": "admin", "stats": { "atk": 25, "def": 20, "crit": 5, "bossDmgPct": 10 }, "price": 0, "grade": "admin" },
+    // ---- 2026-12-12 (DIR-018) [개발자 특전] 심연 군주 세트 — Lv 70 착용 · 관리자의 권능 세트보다 모든 능력치가 높게 ----
+    "dev70_weapon": {"name": "심연군주의 성검", "type": "equip", "slot": "weapon", "job": "all", "lv": 70, "set": "dev70", "stats": {"atk": 260, "str": 25, "dex": 25, "int": 25, "luk": 25, "atkSpeed": 3, "bossDmgPct": 35}, "price": 0, "grade": "admin"},
+    "dev70_hat": {"name": "심연군주의 왕관", "type": "equip", "slot": "hat", "job": "all", "lv": 70, "set": "dev70", "stats": {"def": 90, "hp": 400, "mp": 200, "ignoreDefPct": 20}, "price": 0, "grade": "admin"},
+    "dev70_top": {"name": "심연군주의 갑주", "type": "equip", "slot": "top", "job": "all", "lv": 70, "set": "dev70", "stats": {"def": 120, "hp": 500, "stance": 50}, "price": 0, "grade": "admin"},
+    "dev70_bottom": {"name": "심연군주의 각반", "type": "equip", "slot": "bottom", "job": "all", "lv": 70, "set": "dev70", "stats": {"def": 90, "hp": 350, "dmgPct": 20}, "price": 0, "grade": "admin"},
+    "dev70_gloves": {"name": "심연군주의 건틀릿", "type": "equip", "slot": "gloves", "job": "all", "lv": 70, "set": "dev70", "stats": {"atk": 55, "def": 30, "crit": 15, "critDmgPct": 30}, "price": 0, "grade": "admin"},
+    "dev70_shoes": {"name": "심연군주의 장화", "type": "equip", "slot": "shoes", "job": "all", "lv": 70, "set": "dev70", "stats": {"def": 40, "speed": 30, "jumpPct": 15}, "price": 0, "grade": "admin"},
+    "dev70_necklace": {"name": "심연군주의 목걸이", "type": "equip", "slot": "necklace", "job": "all", "lv": 70, "set": "dev70", "stats": {"str": 35, "dex": 35, "int": 35, "luk": 35, "hp": 500, "mp": 250}, "price": 0, "grade": "admin"},
+    "dev70_ring": {"name": "심연군주의 반지", "type": "equip", "slot": "ring", "job": "all", "lv": 70, "set": "dev70", "stats": {"atk": 55, "def": 40, "crit": 10, "bossDmgPct": 20}, "price": 0, "grade": "admin"},
 
     "pot_hp_s": { "name": "빨간 포션", "type": "use", "effect": { "hp": 50 }, "price": 20, "desc": "HP 50 회복" },
     "pot_hp_m": { "name": "주황 포션", "type": "use", "effect": { "hp": 150 }, "price": 60, "desc": "HP 150 회복" },
@@ -213,7 +222,7 @@ BW.data.items = {
     "void_steel": {"name": "공허 강철", "type": "etc", "sell": 180, "desc": "공허 기사의 전리품"},
     "crystal_core": {"name": "수호자의 핵", "type": "etc", "sell": 520, "desc": "수정 수호자(스페셜)의 전리품"},
     "void_crown": {"name": "공허의 왕관 조각", "type": "etc", "sell": 900, "desc": "공허 기사단장의 전리품"},
-    "titan_core": {"name": "거신의 심연핵", "type": "etc", "sell": 2500, "desc": "시련의 보스 '심연의 거신 바르노스'의 전리품 — 3차 전직의 증표"},
+    "titan_core": {"name": "거신의 심연핵", "type": "etc", "sell": 2500, "desc": "시련의 보스 '심연의 거신 바르노스'의 전리품 — 2차 전직의 증표"},
 // ---- 2026-12-08 DIR-005: 쿠폰 · 개발자 물약 · 펫 소환권 · 보스 전용 장비 (grade "boss" = 상점 판매 없음, 보스에게서만) ----
 // effect.timed = 시간제 버프 { key: 같은 key끼리 시간이 이어짐, stats, sec } · effect.petSummon = 펫 소환 횟수
     "coupon_exp20": { "name":  "경험치 +20% 쿠폰 (10분)", "type":  "use", "effect":  { "timed":  { "key":  "exp20", "stats":  { "expPct":  20 }, "sec":  600 } }, "price":  0, "desc":  "10분간 획득 경험치 +20% (같은 쿠폰은 시간이 이어짐)" },
@@ -251,6 +260,12 @@ BW.data.items = {
       "4": { "atkPct": 10, "bossDmgPct": 15 },
       "6": { "ignoreDefPct": 20, "critDmgPct": 20 },
       "8": { "finalDmgPct": 20, "stance": 50, "speed": 10 }
+    } },
+    "dev70": { "name": "심연 군주 (개발자 특전)", "bonus": {
+      "2": { "hp": 600, "mp": 300 },
+      "4": { "atkPct": 20, "bossDmgPct": 25 },
+      "6": { "ignoreDefPct": 30, "critDmgPct": 35 },
+      "8": { "finalDmgPct": 35, "stance": 70, "speed": 15 }
     } },
     "cryo": { "name": "서리용의 비늘", "bonus": {
       "2": { "hp": 200, "crit": 3 },

@@ -1,5 +1,5 @@
 // =============================================================
-// quests.js — 튜토리얼 ~ 1차 전직 ~ 광산 보스(Q19) → 3차 전직 · Lv 100(Q20~Q27, DIR-017)
+// quests.js — 튜토리얼 ~ 1차 전직 ~ 광산 보스(Q19) → 2차 전직 · Lv 100(Q20~Q27, DIR-017)
 // type 종류:
 //   reach(x까지 이동) platform(발판 위) talk(NPC 대화) map(맵 이동)
 //   kill(몬스터 처치) skillkill(스킬로 처치) pickup(줍기) stat(스탯 분배)
@@ -28,14 +28,14 @@ BW.data.quests = [
   { "id": "Q17", "title": "1차 전직", "type": "advance", "desc": "마을 전직관 카엘 앞에서 ↑ → 1차 전직", "hint": ["jump"], "reward": { "steel": 500, "items": [ { "group": "wpn10" } ] } },
   { "id": "Q18", "title": "새로운 기술", "type": "learn", "slot": "skill3", "desc": "K 스킬창에서 1차 스킬(D)과 패시브를 배우세요", "hint": ["skill", "skill3"], "reward": { "items": [ { "id": "pot_hp_m", "n": 5 } ] } },
   { "id": "Q19", "title": "광산의 지배자", "type": "kill", "mob": "mole_king", "n": 1, "desc": "녹슨 광산(Lv 10+) 끝의 철갑 두더지왕 처치 → 보상으로 첫 펫!", "hint": ["skill3", "jump"], "reward": { "steel": 2000, "exp": 200 } },
-  // ---- 2026-12-12 (DIR-017) 3차 전직 · Lv 100 ----
-  // trial: 시련 보스 첫 처치(st.flags.trial3) · arrive: 시작될 때 '전용 퀘스트 도착' 배너 · byJob: 직업별 내용(덮어쓰기)
+  // ---- 2026-12-12 (DIR-017) 2차 전직 · Lv 100 (DIR-018: 3차 → 2차 명칭 정정) ----
+  // trial: 시련 보스 첫 처치(st.flags.trial2) · arrive: 시작될 때 '전용 퀘스트 도착' 배너 · byJob: 직업별 내용(덮어쓰기)
   // advance tier: 그 단계 전직 · learnTier: 그 단계 스킬 하나 이상 배우기
-  {"id": "Q20", "title": "강자의 자격", "type": "level", "n": 60, "desc": "하늘 신전에서 사냥해 Lv 60 달성 — 3차 전직의 첫 관문", "hint": [], "reward": {"steel": 5000, "items": [{"id": "pot_hp_xl", "n": 10}]}},
-  {"id": "Q21", "title": "심연의 시련", "type": "trial", "flag": "trial3", "desc": "마을 원정대장 바르크 → 보스 원정 → '심연의 거신 바르노스' [시련] 첫 처치", "hint": ["jump"], "reward": {"steel": 20000, "items": [{"id": "pet_ticket", "n": 2}]}},
+  {"id": "Q20", "title": "강자의 자격", "type": "level", "n": 60, "desc": "하늘 신전에서 사냥해 Lv 60 달성 — 2차 전직의 첫 관문", "hint": [], "reward": {"steel": 5000, "items": [{"id": "pot_hp_xl", "n": 10}]}},
+  {"id": "Q21", "title": "심연의 시련", "type": "trial", "flag": "trial2", "desc": "마을 원정대장 바르크 → 보스 원정 → '심연의 거신 바르노스' [시련] 첫 처치", "hint": ["jump"], "reward": {"steel": 20000, "items": [{"id": "pet_ticket", "n": 2}]}},
   {"id": "Q22", "title": "전용 퀘스트", "type": "kill", "arrive": true, "desc": "직업마다 다른 마지막 시험", "hint": [], "reward": {"steel": 15000}, "byJob": {"warrior": {"title": "군주의 증명", "type": "kill", "mob": "crystal_guardian", "n": 3, "desc": "[검사 전용] 수정 지하 동굴의 스페셜 몬스터 '수정 수호자' 3마리 처치 — 보호막을 정면으로 깨부숴라"}, "mage": {"title": "별의 연구", "type": "skillkill", "n": 60, "desc": "[법사 전용] 스킬로 몬스터 60마리 처치 — 별의 힘을 모아라"}, "archer": {"title": "하늘의 사냥꾼", "type": "kill", "mob": "crystal_sentry", "n": 40, "desc": "[궁수 전용] 날아다니는 '수정 파수꾼' 40마리 처치 — 공중의 적을 꿰뚫어라"}, "pirate": {"title": "폭풍의 항로", "type": "kill", "mob": "rift_spider", "n": 40, "desc": "[해적 전용] 땅 틈새의 '균열 거미' 40마리 처치 — 무리를 한 번에 쓸어라"}, "thief": {"title": "그림자 계약", "type": "kill", "mob": "burrow_worm", "n": 30, "desc": "[도적 전용] 지하 깊은 곳의 '지하 굴착 벌레' 30마리 처치 — 어둠 속에서 사냥하라"}}},
-  {"id": "Q23", "title": "3차 전직", "type": "advance", "tier": 3, "desc": "마을 전직관 카엘 앞에서 ↑ → 3차 전직", "hint": ["jump"], "reward": {"steel": 30000, "items": [{"group": "wpn70"}]}},
-  {"id": "Q24", "title": "위아래를 가르는 힘", "type": "learnTier", "tier": 3, "desc": "K 스킬창에서 3차 스킬을 배우고 원하는 키 칸에 놓으세요 (내 위·아래 층까지 공격)", "hint": ["skill"], "reward": {"items": [{"id": "pot_mp_xl", "n": 10}]}},
+  {"id": "Q23", "title": "2차 전직", "type": "advance", "tier": 2, "desc": "마을 전직관 카엘 앞에서 ↑ → 2차 전직", "hint": ["jump"], "reward": {"steel": 30000, "items": [{"group": "wpn70"}]}},
+  {"id": "Q24", "title": "위아래를 가르는 힘", "type": "learnTier", "tier": 2, "desc": "K 스킬창에서 2차 스킬을 배우고 원하는 키 칸에 놓으세요 (내 위·아래 층까지 공격)", "hint": ["skill"], "reward": {"items": [{"id": "pot_mp_xl", "n": 10}]}},
   {"id": "Q25", "title": "균열 너머로", "type": "map", "map": "field11", "desc": "수정 지하 동굴의 지하 깊은 곳 포털 → '균열의 심연'", "hint": [], "reward": {"steel": 20000}},
   {"id": "Q26", "title": "공허의 왕좌", "type": "kill", "mob": "void_commander", "n": 1, "desc": "공허의 왕좌(Lv 85+) 끝의 '공허 기사단장' 처치", "hint": [], "reward": {"steel": 80000, "items": [{"id": "pet_ticket", "n": 3}]}},
   {"id": "Q27", "title": "정점에 서다", "type": "level", "n": 100, "desc": "만렙 Lv 100 달성 — 다음 세계관은 다음 업데이트에서", "hint": [], "reward": {"steel": 200000, "items": [{"id": "pet_ticket", "n": 5}]}}

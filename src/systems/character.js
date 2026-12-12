@@ -253,7 +253,7 @@
     const st = S(), open = B().advTiers;
     return BW.data.jobs[st.job].adv.filter(a => a.tier > st.adv && (!open || open.includes(a.tier))).sort((x, y) => x.tier - y.tier)[0];
   }
-  // 전직 조건 막힘 사유 (없으면 '') — reqQuest: 이 퀘스트를 끝내야 전직 가능 (3차 = 시련 보스 → 전용 퀘스트)
+  // 전직 조건 막힘 사유 (없으면 '') — reqQuest: 이 퀘스트를 끝내야 전직 가능 (2차 = 시련 보스 → 전용 퀘스트)
   function advBlock() {
     const a = nextAdv(), st = S();
     if (!a || a.tier > (B().maxAdvTier || 1)) return 'none';

@@ -6,7 +6,7 @@
   const S = () => BW.state;
   const Q = () => BW.data.quests;
 
-  // byJob: 직업마다 내용이 다른 퀘스트 (3차 전직 전용 퀘스트) → 내 직업 칸을 덮어써서 돌려준다
+  // byJob: 직업마다 내용이 다른 퀘스트 (2차 전직 전용 퀘스트) → 내 직업 칸을 덮어써서 돌려준다
   function resolve(q) { if (!q || !q.byJob) return q; const j = q.byJob[S().job]; return j ? Object.assign({}, q, j, { byJob: null }) : q; }
   function current() { return resolve(Q()[S().quest.idx]) || null; }
   // 이 ID의 퀘스트를 끝냈는가 (전직 조건 reqQuest 판정용)
@@ -18,7 +18,7 @@
     switch (q.type) {
       case 'level': return st.lv >= q.n;
       case 'advance': return st.adv >= (q.tier || 1);
-      case 'trial': return !!st.flags[q.flag || 'trial3'];             // 시련 보스 첫 처치 (DIR-017)
+      case 'trial': return !!st.flags[q.flag || 'trial2'];             // 시련 보스 첫 처치 (DIR-017)
       case 'learnTier': return BW.sys.char.jobSkills().some(s => s.tier === q.tier && (st.skills[s.id] || 0) > 0);
       case 'learn': { const s = BW.sys.char.skillBySlot(q.slot); return !!s && (st.skills[s.id] || 0) > 0; }
       case 'map': return st.map === q.map;
@@ -38,7 +38,7 @@
     if (r.exp) got.push(`EXP ${r.exp}`);
     st.quest.idx++; st.quest.prog = 0;
     BW.bus.emit('questDone', q, got);
-    // arrive: '퀘스트가 날아온다' — 다음 퀘스트가 특별 퀘스트면 도착 알림 배너 (3차 전직 전용 퀘스트)
+    // arrive: '퀘스트가 날아온다' — 다음 퀘스트가 특별 퀘스트면 도착 알림 배너 (2차 전직 전용 퀘스트)
     const nx = current(); if (nx && nx.arrive) setTimeout(() => BW.bus.emit('questArrive', nx), 900);
     if (q.id === 'Q19' && BW.sys.pets) setTimeout(() => BW.sys.pets.giveStarter(), 1200);   // 첫 펫 (DIR-005)
     if (r.exp) BW.sys.char.gainExp(r.exp);

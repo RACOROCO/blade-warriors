@@ -221,8 +221,8 @@
             <p>${esc(s.desc)}</p><small>${basic ? '처음부터 사용 가능' : `Lv ${lv} / ${s.maxLv}`} · ${info}${lock ? ` · <em>${lock}</em>` : ''}</small></div>
           ${basic ? '' : `<div class="sk-btns"><button data-a="learn" data-id="${s.id}" ${can ? '' : 'disabled'}>+</button><button class="x10" data-a="learn" data-n="10" data-id="${s.id}" ${can ? '' : 'disabled'} title="한 번에 10레벨 (남은 포인트·상한까지)">+10</button></div>`}</div>`;
       };
-      const adv = J.adv.find(a => a.tier === 1), adv3 = J.adv.find(a => a.tier === 3);
-      const t3 = list.filter(s => s.tier === 3);
+      const adv = J.adv.find(a => a.tier === 1), adv2 = J.adv.find(a => a.tier === 2);
+      const t2 = list.filter(s => s.tier === 2);
       // 스킬 키 배치판: 칸 6개 — 칸의 키를 눌러 바꾸고, 아래 스킬마다 '어느 칸'에 둘지 고른다
       const board = SLOTS().map((k, i) => {
         const s = BW.sys.char.skillBySlot(k), kn = BW.sys.input.keyName(k);
@@ -234,7 +234,7 @@
         <div class="kb-board"><div class="kb-h"><b>스킬 키 배치</b><small>키 칸을 눌러 키 변경 (PC) · 스킬 옆 칸 선택으로 배치 (휴대폰 버튼도 같은 칸)</small><button data-a="slotReset">기본 배치</button></div><div class="kb-row">${board}</div></div>
         <h4>초보자 · ${esc(J.name)}</h4>${list.filter(s => s.tier === 0).map(row).join('')}
         <h4>1차 전직 · ${esc(adv.name)} <small>(Lv ${adv.lv})</small></h4>${list.filter(s => s.tier === 1).map(row).join('')}
-        ${t3.length && adv3 ? `<h4 class="t3">3차 전직 · ${esc(adv3.name)} <small>(Lv ${adv3.lv} · 시련 보스 + 전용 퀘스트)</small></h4>${t3.map(row).join('')}` : ''}
+        ${t2.length && adv2 ? `<h4 class="t2">2차 전직 · ${esc(adv2.name)} <small>(Lv ${adv2.lv} · 시련 보스 + 전용 퀘스트)</small></h4>${t2.map(row).join('')}` : ''}
       </div>`;
     },
     onChange(e) {
@@ -396,8 +396,8 @@
       } else if (def.role === 'advance') {
         let text, buttons = [['close', '확인', true]];
         const q = BW.sys.quest.current(), blk = BW.sys.char.advBlock(), na = BW.sys.char.nextAdv();
-        if (q && q.type === 'talk' && q.npc === def.id) text = D.advance.call || D.advance.maxed;          // 3차 전직의 부름
-        else if (blk === '') { text = na && na.tier >= 3 ? (D.advance.ready3 || D.advance.ready) : D.advance.ready; buttons = [['advance', '전직한다!', true], ['close', '나중에']]; }
+        if (q && q.type === 'talk' && q.npc === def.id) text = D.advance.call || D.advance.maxed;          // 전직의 부름
+        else if (blk === '') { text = na && na.reqQuest ? (D.advance.readyTrial || D.advance.ready) : D.advance.ready; buttons = [['advance', '전직한다!', true], ['close', '나중에']]; }
         else if (blk === 'quest') text = BW.sys.quest.isDone('Q21') ? D.advance.needQuest : D.advance.needTrial;
         else if (blk === 'lv') text = st.adv >= 1 ? (D.advance.needLv3 || D.advance.maxed) : D.advance.notYet;
         else text = D.advance.maxed;

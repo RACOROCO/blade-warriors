@@ -46,7 +46,7 @@ BW.data.skillfx = {
     "t_lucky": { "cast": "muzzle", "proj": "star", "spin": true, "size": 1.2, "trail": 2, "hit": "sparkGold" },
     "t_haste": { "cast": "buffWind" },
     "t_shadow": { "cast": "smoke", "proj": "star", "spin": true, "size": 1.35, "trail": 3, "shadow": true, "hit": "shadow", "shake": 0.003 },
-    // ---- 3차 스킬 (DIR-017): 기둥 연출은 world_t3.js가 fx 종류(blades·quake…)로 그린다 · 여기는 쓸 때·맞을 때 ----
+    // ---- 2차 스킬 (DIR-017): 기둥 연출은 world_t3.js가 fx 종류(blades·quake…)로 그린다 · 여기는 쓸 때·맞을 때 ----
     "w_skyrend": { "cast": "whirl", "size": 1.6, "hit": "impact", "shake": 0.006, "flash": 0.12 },
     "w_quake": { "cast": "uppercut", "size": 1.5, "hit": "impact", "shake": 0.008 },
     "m_starfall": { "cast": "lightning", "size": 1.5, "hit": "nova", "shake": 0.005, "flash": 0.15 },

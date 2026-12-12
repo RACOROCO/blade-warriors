@@ -13,7 +13,7 @@
   function progress(m) {
     const st = S(), c = m.cond, R = st.record || {};
     switch (c.type) {
-      case 'tutorial': { const n = Math.max(1, BW.data.quests.findIndex(q => q.id === 'Q19') + 1) || BW.data.quests.length; /* 튜토리얼 = Q01~Q19 (뒤에 붙은 3차 전직 퀘스트는 제외) */ return { cur: Math.min(st.quest ? st.quest.idx : 0, n), need: n }; }
+      case 'tutorial': { const n = Math.max(1, BW.data.quests.findIndex(q => q.id === 'Q19') + 1) || BW.data.quests.length; /* 튜토리얼 = Q01~Q19 (뒤에 붙은 2차 전직 퀘스트는 제외) */ return { cur: Math.min(st.quest ? st.quest.idx : 0, n), need: n }; }
       case 'lv': return { cur: st.lv, need: c.n };
       case 'adv': return { cur: st.adv || 0, need: c.n };
       case 'kills': return { cur: R.kills || 0, need: c.n };

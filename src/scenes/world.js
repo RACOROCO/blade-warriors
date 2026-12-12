@@ -440,7 +440,7 @@
         case 'projectile': for (let i = 0; i < (s.hits || 1); i++) this.time.delayedCall(i * 90, () => this.fireProj(s, i, bySkill)); break;
         case 'dash': SND('blade'); this.dashAttack(s, bySkill); break;
         case 'area': SND(s.around ? 'blade' : 'bolt'); this.areaHit(s, bySkill); break;
-        case 'pillar': this.pillarHit(s, bySkill); break;        // 3차 스킬: 위·아래 층까지 (world_t3.js)
+        case 'pillar': this.pillarHit(s, bySkill); break;        // 2차 스킬: 위·아래 층까지 (world_t3.js)
       }
     }
 

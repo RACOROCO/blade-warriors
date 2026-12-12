@@ -42,8 +42,36 @@
     t_lucky: () => glow('#ffd34d') + star(16, 18, 0.9, '#ffe9a8') + star(31, 30, 0.9, '#ffe9a8') + `<text x="36" y="16" font-size="12" font-weight="900" fill="#ffd34d" font-family="sans-serif">7</text>`,
     t_haste: () => glow('#5cf2c0') + `<path d="M14 34 L14 20 Q14 14 20 14 L26 14 L26 30 L36 32 Q38 38 34 38 L14 38 Z" fill="#c9a87a"/><path d="M26 16 Q38 8 44 14 Q36 16 30 22 Z M26 22 Q36 18 42 24 Q34 25 28 28 Z" fill="#d8fff0"/><path d="M2 24 H10 M4 30 H11" stroke="#5cf2c0" stroke-width="2"/>`,
     t_shadow: () => glow('#5d3a8a') + star(28, 26, 1.1, '#8a6ac8') + star(20, 22, 1.1, '#5d4a88') + `<path d="M4 34 H14 M6 40 H18" stroke="#c9b6ff" stroke-width="2" opacity=".7"/>`,
-    t_vital: () => glow('#ff5fb0') + `<path d="M24 41 L9 26 Q3 18 10 12 Q17 7 24 15 Q31 7 38 12 Q45 18 39 26 Z" fill="#ff5c7a"/>` + `<path d="M36 6 L18 32" stroke="#eaf6ff" stroke-width="3"/><path d="M15 36 L18 32 L21 34 Z" fill="#8a5a2a"/>`
+    t_vital: () => glow('#ff5fb0') + `<path d="M24 41 L9 26 Q3 18 10 12 Q17 7 24 15 Q31 7 38 12 Q45 18 39 26 Z" fill="#ff5c7a"/>` + `<path d="M36 6 L18 32" stroke="#eaf6ff" stroke-width="3"/><path d="M15 36 L18 32 L21 34 Z" fill="#8a5a2a"/>`,
+
+    // ==================== 2차 전직 스킬 (2026-12-12 DIR-018) ====================
+    // 공통: 금빛 테두리 + 오른쪽 위 'Ⅱ' 문장 → 한눈에 2차 스킬로 보이게 · 위·아래 층 공격은 세로 기둥 모양으로 그림
+    // ---------- 검사 ----------
+    w_skyrend: () => glow('#ffc94a') + `<path d="M24 2 V46" stroke="#fff3b0" stroke-width="7" opacity=".3"/>` + sword(24, 24, 0, '#fff8e0') + `<path d="M8 10 Q24 18 40 10 M8 38 Q24 30 40 38" stroke="#ffc94a" stroke-width="2.5" fill="none"/>` + T2(),
+    w_quake: () => glow('#ff6a2a') + `<rect x="4" y="34" width="40" height="8" fill="#6a3a1a"/><path d="M10 34 L14 22 L18 34 M22 34 L26 14 L30 34 M33 34 L37 24 L41 34" fill="#ffae42" stroke="#fff1d6" stroke-width="1"/><path d="M24 4 V12" stroke="#fff1d6" stroke-width="3"/>` + T2(),
+    w_lord: () => glow('#ffc94a') + `<path d="M10 30 L10 16 L17 23 L24 12 L31 23 L38 16 L38 30 Z" fill="#ffd34d" stroke="#fff3b0" stroke-width="1.5"/><rect x="10" y="30" width="28" height="6" fill="#c8901a"/>` + sword(24, 32, 0, '#eaf6ff') + T2(),
+    // ---------- 법사 ----------
+    m_starfall: () => glow('#a98bff') + [[12, 10], [26, 6], [36, 16]].map(([x, y]) => `<path d="M${x} ${y} L${x - 6} ${y + 22}" stroke="#c9b6ff" stroke-width="2.5" opacity=".7"/>` + star(x, y, 0.55, '#fff4ff')).join('') + `<ellipse cx="22" cy="40" rx="14" ry="3" fill="#4fd8ff" opacity=".6"/>` + T2(),
+    m_vortex: () => glow('#6a3aff') + `<circle cx="24" cy="24" r="16" fill="none" stroke="#a98bff" stroke-width="2.5" stroke-dasharray="14 6"/><circle cx="24" cy="24" r="10" fill="none" stroke="#4fd8ff" stroke-width="2.5" stroke-dasharray="9 5"/><circle cx="24" cy="24" r="4.5" fill="#05030c" stroke="#f4eeff" stroke-width="1.5"/>` + T2(),
+    m_astral: () => glow('#4fd8ff') + `<path d="M10 34 L18 14 L30 20 L38 10 M18 14 L22 38 L30 20" stroke="#bff3ff" stroke-width="1.5" fill="none"/>` + [[10, 34], [18, 14], [30, 20], [38, 10], [22, 38]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.8" fill="#fff"/>`).join('') + T2(),
+    // ---------- 궁수 ----------
+    a_rain: () => glow('#6dffb4') + arrow(12, 22, 90, '#effff6') + arrow(24, 18, 90, '#effff6') + arrow(36, 24, 90, '#effff6') + `<path d="M6 42 H42" stroke="#2fc8ff" stroke-width="2.5"/>` + T2(),
+    a_skypierce: () => glow('#2fc8ff') + `<rect x="19" y="2" width="10" height="44" fill="#bff3ff" opacity=".35"/>` + arrow(24, 24, -90, '#ffffff') + `<circle cx="24" cy="24" r="8" fill="none" stroke="#6dffb4" stroke-width="2"/>` + T2(),
+    a_hawk: () => glow('#6dffb4') + `<path d="M4 22 Q14 12 24 20 Q34 12 44 22 Q34 18 28 26 L24 34 L20 26 Q14 18 4 22 Z" fill="#c9a87a" stroke="#fff3d6" stroke-width="1"/><circle cx="24" cy="22" r="2.4" fill="#ffd34d"/>` + T2(),
+    // ---------- 해적 ----------
+    p_surge: () => glow('#ffae42') + `<path d="M4 38 Q12 30 20 38 T36 38 T52 38" stroke="#2fc8ff" stroke-width="3" fill="none"/>` + bolt('#ffd34d') + T2(),
+    p_depth: () => glow('#2a6aff') + `<rect x="4" y="30" width="40" height="14" fill="#123a6a"/><circle cx="24" cy="36" r="7" fill="#1a1a1a" stroke="#ffae42" stroke-width="2"/><path d="M24 29 V22 M24 22 L28 18" stroke="#ff4a2a" stroke-width="2.5"/><path d="M14 18 V8 M34 18 V8 M24 14 V4" stroke="#bff3ff" stroke-width="2" opacity=".7"/>` + T2(),
+    p_captain: () => glow('#ff4a2a') + `<path d="M8 26 Q24 10 40 26 Z" fill="#2a1a10" stroke="#ffae42" stroke-width="1.5"/><rect x="8" y="26" width="32" height="5" rx="2" fill="#ffae42"/><circle cx="24" cy="20" r="3.5" fill="#fff1d6"/><path d="M21 34 L27 40 M27 34 L21 40" stroke="#fff1d6" stroke-width="2.5"/>` + T2(),
+    // ---------- 도적 ----------
+    t_brand: () => glow('#6a3aff') + `<circle cx="24" cy="24" r="15" fill="none" stroke="#d27bff" stroke-width="2"/><path d="M24 11 L27 21 L37 24 L27 27 L24 37 L21 27 L11 24 L21 21 Z" fill="#2a1440" stroke="#fbefff" stroke-width="1.5"/><circle cx="24" cy="24" r="3" fill="#ff4dd2"/>` + T2(),
+    t_bladerain: () => glow('#d27bff') + [10, 20, 30, 38].map((x, i) => `<g transform="translate(${x} ${14 + (i % 2) * 10}) rotate(180)"><path d="M0 -9 L2.5 -5 L2.5 6 L-2.5 6 L-2.5 -5 Z" fill="#fbefff"/><rect x="-4" y="6" width="8" height="2" fill="#6a3aff"/></g>`).join('') + `<path d="M4 42 H44" stroke="#d27bff" stroke-width="2"/>` + T2(),
+    t_night: () => glow('#2a1440') + `<path d="M30 8 A16 16 0 1 0 40 32 A12 12 0 1 1 30 8 Z" fill="#fbefff"/>` + star(16, 34, 0.5, '#d27bff') + star(12, 14, 0.35, '#ffffff') + T2()
   };
+  // 2차 스킬 문장: 금빛 테두리 + 'Ⅱ' 배지 (function 선언이라 위 표에서 먼저 써도 된다)
+  function T2() {
+    return `<rect x="1.5" y="1.5" width="45" height="45" rx="7" fill="none" stroke="#ffd34d" stroke-width="2" opacity=".9"/>` +
+      `<path d="M38 2 L46 2 L46 10 Z" fill="#ffd34d"/><text x="44.6" y="7.6" font-size="5.6" font-weight="900" fill="#3a2600" text-anchor="end" font-family="sans-serif">Ⅱ</text>`;
+  }
 
   // 스킬 ID → <svg> 문자열. 없는 ID면 이름 두 글자를 보여 준다
   BW.ui.skillIcon = (id, fallbackText) => {
