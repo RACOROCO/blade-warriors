@@ -14,7 +14,11 @@
 //   hit   : 맞을 때 — spark(불꽃) impact(강타) nova(마력 폭발) shock(감전) sparkGold(금빛) shadow(그림자 폭발)
 //   shake : 화면 흔들림 세기 (0.002 약 ~ 0.008 강) · flash: 번쩍임 세기 (0~0.4)
 // =============================================================
+// style  : 2 = DIR-021 덧칠(히트스톱 · 짧은 섬광 · 튀는 불꽃 · 가짜 블룸 · 예비 동작, scenes/world_fx2.js) · 없으면 리버전 1 그대로
+// style2 : hitstopMs 무거운 타격 멈춤(ms) · hitstopCritMs 치명타 멈춤 · hitstopGapMs 멈춤 최소 간격 · sparks 불꽃 줄기 수 · bloom 번짐 진하기(0~1) · flashMs 섬광 길이 · anticipation 예비 동작
 BW.data.skillfx = {
+  "style": 2,
+  "style2": { "hitstopMs": 55, "hitstopCritMs": 85, "hitstopGapMs": 180, "sparks": 6, "bloom": 0.35, "flashMs": 50, "anticipation": true },
   "quality": 1,
   "shake": true,
   "flash": true,
@@ -56,6 +60,37 @@ BW.data.skillfx = {
     "p_surge": { "cast": "punch", "size": 1.6, "hit": "shock", "shake": 0.007 },
     "p_depth": { "cast": "uppercut", "size": 1.5, "hit": "impact", "shake": 0.007 },
     "t_brand": { "cast": "smoke", "size": 1.5, "hit": "shadow", "shake": 0.004 },
-    "t_bladerain": { "cast": "smoke", "size": 1.4, "hit": "shadow", "shake": 0.005 }
+    "t_bladerain": { "cast": "smoke", "size": 1.4, "hit": "shadow", "shake": 0.005 },
+    // ---- 3차 스킬 (DIR-021): 키다운 · 설치 · 하이퍼의 큰 그림은 world_skill3.js가 look 값으로 · 여기는 맞을 때 · 버프 쓸 때 ----
+    "w_chain": { "hit": "impact", "shake": 0.003 },
+    "w_ward": { "hit": "sparkGold" },
+    "w_awaken": { "cast": "buffShield" },
+    "w_ender": { "hit": "impact", "shake": 0.006 },
+    "m_beam": { "hit": "nova" },
+    "m_tower": { "hit": "shock" },
+    "m_nebula": { "cast": "buffRune" },
+    "m_bigbang": { "hit": "nova", "shake": 0.006 },
+    "a_storm": { "hit": "spark" },
+    "a_ballista": { "hit": "spark" },
+    "a_stareye": { "cast": "buffReticle" },
+    "a_meteor": { "hit": "sparkGold", "shake": 0.005 },
+    "p_rush": { "hit": "impact", "shake": 0.003 },
+    "p_anchor": { "hit": "shock" },
+    "p_admiral": { "cast": "buffFlame" },
+    "p_cannon": { "hit": "impact", "shake": 0.007 },
+    "t_flurry": { "hit": "shadow" },
+    "t_clone": { "hit": "shadow" },
+    "t_eclipse": { "cast": "buffWind" },
+    "t_umbra": { "hit": "shadow", "shake": 0.006 }
+  },
+  // 3차 스킬 연출 숫자 (world_skill3.js) — looks.<모양>: size 크기 배율 · n 입자 수
+  //   hyper: delayMs 연출 뒤 첫 타격까지(ms) · gapMs 타격 간격(ms) · dark 화면 어둡게(0~1) · zoom 확대 배율
+  "tier3": {
+    "looks": {
+      "slash": { "size": 1.3, "n": 12 }, "beam": { "size": 1.0, "n": 10 }, "rapid": { "size": 1.0, "n": 8 },
+      "nova": { "size": 1.3, "n": 16 }, "rain": { "size": 1.2, "n": 12 }, "cannon": { "size": 1.2, "n": 12 }, "eclipse": { "size": 1.2, "n": 10 },
+      "sword": { "size": 1.0, "n": 8 }, "crystal": { "size": 1.0, "n": 8 }, "ballista": { "size": 1.0, "n": 8 }, "anchor": { "size": 1.0, "n": 8 }, "clone": { "size": 1.0, "n": 8 }
+    },
+    "hyper": { "delayMs": 380, "gapMs": 70, "dark": 0.55, "zoom": 1.08 }
   }
 };

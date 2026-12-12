@@ -59,7 +59,7 @@
     const got = [];
     B.quests.filter(q => q.mode === mode && !b.quests[q.id]).forEach(q => { b.quests[q.id] = Date.now(); got.push(reward(q)); });
     // 시련 보스 (DIR-017): 첫 처치 → 플래그 → 메인 퀘스트(Q21 심연의 시련) 완료 → 전용 퀘스트 도착
-    if (B.trial && !st.flags[B.trial]) { st.flags[B.trial] = true; got.push('🔓 2차 전직의 길이 열렸다! — 전직관 카엘의 서신이 곧 도착합니다'); setTimeout(() => { if (!BW.sys.quest.syncTrial()) BW.sys.quest.check(); }, 1500); }
+    if (B.trial && !st.flags[B.trial]) { st.flags[B.trial] = true; got.push(`🔓 ${B.trialTier || 2}차 전직의 길이 열렸다! — 마을로 돌아가면 전직관 카엘의 서신이 도착합니다`); setTimeout(() => { if (!BW.sys.quest.syncTrial()) BW.sys.quest.check(); }, 1500); }
     const dq = D().dailyQuest;
     if (dq && b.dayQ !== today()) { b.dayQ = today(); got.push(reward(dq)); }
     BW.sys.save.persist();

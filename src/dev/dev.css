@@ -162,3 +162,11 @@ code.code { font: 700 12.5px var(--mono); color: #ffe7a0; background: rgba(255, 
 code.code.big { font-size: 15px; }
 .spr.pet { height: 30px; }
 .gold { color: var(--gold); }
+
+/* ✨ 스킬 이펙트 탭 (DIR-021) */
+.fx-wrap { display: grid; grid-template-columns: 300px 1fr; gap: 14px; align-items: start; }
+.fx-side { display: flex; flex-direction: column; gap: 10px; }
+.fx-tier { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(10,30,50,.5); border: 1px solid rgba(127,227,255,.2); border-radius: 10px; padding: 8px; }
+.fx-tier > b { width: 100%; color: #7fe3ff; font-size: 13px; }
+#fx-frame { width: 100%; aspect-ratio: 16 / 9; border: 1px solid rgba(127,227,255,.35); border-radius: 12px; background: #04101e; }
+@media (max-width: 900px) { .fx-wrap { grid-template-columns: 1fr; } }

@@ -474,14 +474,14 @@
       pr.startX = pr.x; pr.range = s.range; pr.bySkill = bySkill;
       const tint = SLOT_TINT[s.slot];
       if (tint) pr.setTint(tint).setScale(1.3);
-      pr.sid = s.id;
+      pr.sid = s.id; pr.hitIdx = i; pr.hitsTotal = s.hits || 1;
       if (this.projFx) { if (i === 0) this.skillCast(s, s.slot || 'attack'); this.projFx(pr, s, i); }   // 꼬리 빛 · 잔상 (world_fx.js)
     }
 
     projHit(pr, m) {
       if (!pr.active || m.dead || pr.hitSet.has(m)) return;
       pr.hitSet.add(m);
-      this.damageMob(m, pr.mult, { bySkill: pr.bySkill, fx: pr.sid });
+      this.damageMob(m, pr.mult, { bySkill: pr.bySkill, fx: pr.sid, ghostRest: (pr.hitsTotal || 1) - 1 - (pr.hitIdx || 0) });
       if (!this.hitFx) this.burst(pr.x, pr.y, 0xffffff, 4, 30);
       if (--pr.pierce <= 0) pr.destroy();
     }
@@ -518,8 +518,42 @@
     //   × (1 − 몬스터 방어율×(1−방어율 무시)) × [치명타](1+치명타 데미지%) × (1+최종 데미지%) − 몬스터 방어력 (최소 1)
     // ---------------------------------------------------------
     damageMob(m, mult, opt) {
-      if (m.dead) return;
       opt = opt || {};
+      if (m.dead) { this.ghostHit(m, mult, opt); return; }
+      const { dmg, crit } = this.calcHit(m, mult, opt);
+      SND(crit ? 'crit' : 'hit');
+      m.hp -= dmg;
+      this.onDealt(m, dmg, crit, opt);       // 해방 게이지(보스전) · 펫 패시브 · 원정 기록 (world_ext.js)
+      this.showDmg(m, dmg, crit, opt.stack);
+      if (opt.fx && this.hitFx) this.hitFx(m, opt.fx, crit);   // 맞을 때 연출 (world_fx.js)
+      m.setTintFill(0xffffff);
+      this.time.delayedCall(70, () => { if (m.active) m.clearTint(); });
+      this.aggroOn(m);                        // 맞으면 쫓아온다 → 3초 동안 서로 피해가 없으면 풀림
+      if (m.hp <= 0) {
+        this.killMob(m, opt.bySkill);
+        // DIR-021: 이 한 방으로 쓰러졌어도 남은 타수(투사체 연사 등)의 숫자는 끝까지 보여 준다
+        for (let i = 1; i <= (opt.ghostRest || 0); i++) this.time.delayedCall(i * 90, () => this.ghostHit(m, mult, Object.assign({}, opt, { stack: (opt.stack || 0) + i, ghost: true })));
+        return;
+      }
+      if (!m.D.boss) {
+        m.stunUntil = now() + 200;
+        m.setVelocity((Math.sign(m.x - this.player.x) || this.facing) * 150, m.D.fly ? -40 : -140);
+      }
+    }
+    // 피해 숫자 위치: 몬스터 머리 위 headGap(10px)에서 숫자 아랫변 시작 · 연타는 한 줄(stackGap × 크기)씩 위로 (DIR-016)
+    showDmg(m, dmg, crit, stack) {
+      const DS = BW.data.dmgskins;
+      this.dmgText(m.dmgX != null ? m.dmgX : m.x, (m.dmgY != null ? m.dmgY : m.y - m.displayHeight / 2) - DS.headGap - (stack || 0) * DS.stackGap * (BW.dmgFont ? BW.dmgFont.size() : 1), dmg, crit);
+    }
+    // DIR-021: 몬스터가 앞 타수에 쓰러져도 스킬의 남은 기본 타수 숫자는 전부 표시 (센 캐릭터는 2타부터 숫자를 못 봤음)
+    //   쓰러진 지 1.5초 안 · 같은 스킬의 2타 이후(stack ≥ 1)만 — 실제 HP·보상에는 영향 없음
+    ghostHit(m, mult, opt) {
+      if (!(opt.stack > 0 || opt.ghost) || !m.deadAt || now() - m.deadAt > 1500) return;
+      if (m.dmgY == null) { m.dmgY = m.y - m.displayHeight / 2; m.dmgX = m.x; }
+      const { dmg, crit } = this.calcHit(m, mult, opt);
+      this.showDmg(m, dmg, crit, opt.stack);
+    }
+    calcHit(m, mult, opt) {
       const b = B(), d = this.der, D = m.D;
       let dmg = d.atk * mult * U.rand(b.damageRandom[0], b.damageRandom[1]);
       dmg *= 1 + (d.dmgPct || 0) + (D.boss ? (d.bossDmg || 0) : 0);
@@ -531,26 +565,12 @@
       if ((m.shieldUntil || 0) > now()) dmg *= 1 - (m.shieldReduce || 0);   // 수정 수호자의 보호막 (world_t3.js)
       dmg = Math.max(1, Math.round(dmg));
       if (opt.flat) dmg = Math.max(1, Math.round(opt.flat));   // 펫 패시브 등 고정 피해
-      SND(crit ? 'crit' : 'hit');
-      m.hp -= dmg;
-      this.onDealt(m, dmg, crit, opt);       // 해방 게이지(보스전) · 펫 패시브 · 원정 기록 (world_ext.js)
-      // 몬스터 머리 위 headGap(10px)에서 숫자 아랫변 시작 · 연타는 한 줄(stackGap × 크기)씩 위로 (DIR-016: 숫자가 다른 몬스터를 가리지 않게)
-      const DS = BW.data.dmgskins;
-      this.dmgText(m.x, m.y - m.displayHeight / 2 - DS.headGap - (opt.stack || 0) * DS.stackGap * (BW.dmgFont ? BW.dmgFont.size() : 1), dmg, crit);
-      if (opt.fx && this.hitFx) this.hitFx(m, opt.fx, crit);   // 맞을 때 연출 (world_fx.js)
-      m.setTintFill(0xffffff);
-      this.time.delayedCall(70, () => { if (m.active) m.clearTint(); });
-      this.aggroOn(m);                        // 맞으면 쫓아온다 → 3초 동안 서로 피해가 없으면 풀림
-      if (m.hp <= 0) { this.killMob(m, opt.bySkill); return; }
-      if (!m.D.boss) {
-        m.stunUntil = now() + 200;
-        m.setVelocity((Math.sign(m.x - this.player.x) || this.facing) * 150, m.D.fly ? -40 : -140);
-      }
+      return { dmg, crit };
     }
 
     killMob(m, bySkill) {
       const st = BW.state, b = B(), D = m.D;
-      m.dead = true; m.body.enable = false;
+      m.dead = true; m.body.enable = false; m.deadAt = now(); m.dmgY = m.y - m.displayHeight / 2; m.dmgX = m.x;
       if (m.warnImg) { m.warnImg.destroy(); m.warnImg = null; }
       if (m.tag) m.tag.setVisible(false);
       this.tweens.add({ targets: m, alpha: 0, y: m.y - 14, duration: 320, onComplete: () => m.setVisible(false) });
@@ -632,7 +652,7 @@
       m.x = U.rand(m.sp.x[0], m.sp.x[1]);
       const fy = m.sp.y != null ? m.sp.y : GROUND;
       m.y = D.fly ? (m.baseY = m.sp.y != null ? U.rand(fy - 110, fy - 50) : U.rand(440, 560)) : fy - (D.h + m.extraTop) / 2 - 2;
-      Object.assign(m, { hp: m.maxHp, dead: false, state: 'walk', aggroUntil: 0, chasing: false, calmUntil: 0, stunUntil: 0, nextSkill: now() + 3000 });
+      Object.assign(m, { hp: m.maxHp, dead: false, deadAt: 0, dmgY: null, dmgX: null, state: 'walk', aggroUntil: 0, chasing: false, calmUntil: 0, stunUntil: 0, nextSkill: now() + 3000 });
       m.body.enable = true; m.body.reset(m.x, m.y);
       m.setVisible(true).setAlpha(0).clearTint();
       this.tweens.add({ targets: m, alpha: 1, duration: 400 });

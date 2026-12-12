@@ -58,6 +58,6 @@ BW.data.audio = {
     "ice": { "file": "bgm/ice.mp3", "vol": 0.3 },
     "liberate": { "file": "bgm/liberate.ogg", "vol": 0.34, "fallback": "boss", "rate": 1.12 }
   },
-  "mapBgm": { "title": "town", "village": "town", "field1": "field", "field2": "forest", "field3": "mine", "field4": "canyon", "field5": "forest", "field6": "ice", "field7": "mine", "field8": "canyon", "field9": "ice", "boss_cryo": "boss", "boss_mortea": "boss" },
+  "mapBgm": { "title": "town", "village": "town", "field1": "field", "field2": "forest", "field3": "mine", "field4": "canyon", "field5": "forest", "field6": "ice", "field7": "mine", "field8": "canyon", "field9": "ice", "boss_cryo": "boss", "boss_mortea": "boss", "field10": "ice", "field11": "mine", "field12": "canyon", "field13": "ice", "field14": "forest", "field15": "canyon", "boss_titan": "boss", "boss_lumun": "boss", "boss_seraph": "boss" },
   "base": "assets/audio/"
 };

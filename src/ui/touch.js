@@ -20,6 +20,9 @@
     ['skill4', 'Q', 300, 176, 70, 'sk'],
     ['skill5', 'E', 226, 278, 68, 'sk'],
     ['skill6', 'R', 134, 306, 68, 'sk'],
+    // 스킬 칸 7~8 (DIR-021 · 3차 설치형 · 하이퍼) — 키다운 스킬은 버튼을 누르고 있는 동안 계속 공격
+    ['skill7', 'F', 310, 262, 64, 'sk'],
+    ['skill8', 'G', 392, 234, 62, 'sk'],
     ['hpPotion', 'HP', 392, 90, 62, 'hp'],
     ['mpPotion', 'MP', 392, 162, 62, 'mp'],
     // 대시 버튼은 없앰 (2026-12-11 DIR-016): 이동 패드 방향 + 점프 두 번 = 그 방향 이동기 (← → 대시 · ↑ 2단 점프 · ↓ 내리꽂기)
@@ -93,8 +96,8 @@
         const key = s ? s.id : '';
         if (el.dataset.ico !== key) { el.dataset.ico = key; el.innerHTML = s ? `<span class="tb-ico">${ui.skillIcon(s.id, s.name.slice(0, 2))}</span>` : ''; }
         el.classList.toggle('off', off);
-        // 빈 칸 · 아직 전직 전인 스킬 칸(4~6)은 숨겨서 화면을 가리지 않게
-        const extra = /skill[4-6]/.test(el.dataset.t);
+        // 빈 칸 · 아직 전직 전인 스킬 칸(4~8)은 숨겨서 화면을 가리지 않게
+        const extra = /skill[4-8]/.test(el.dataset.t);
         el.style.display = (!s && extra) || (s && extra && BW.state.adv < s.tier) ? 'none' : '';
       });
       // 물약 버튼 (DIR-019): 1·2번 칸에 등록한(또는 자동 선택될) 포션 그림 + 남은 개수

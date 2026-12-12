@@ -37,6 +37,7 @@ BW.data.medals = {
     { "id": "m_lv60", "name": "가티즈의 영웅", "grade": "platinum", "cond": { "type": "lv", "n": 60 }, "stats": { "atkPct": 10, "hpPct": 10, "critDmgPct": 8 }, "desc": "가티즈 월드의 끝, Lv 60 달성" },
     { "id": "m_curse", "name": "저주를 이긴 자", "grade": "legend", "cond": { "type": "raid", "boss": "any", "mode": "curse" }, "stats": { "bossDmgPct": 20, "ignoreDefPct": 10, "finalDmgPct": 5, "atkPct": 12 }, "desc": "보스 원정 '저주' 난이도 클리어" },
     { "id": "m_lumun", "name": "마계 대사의 인장", "grade": "legend", "cond": { "type": "raid", "boss": "lumun", "mode": "extreme" }, "stats": { "critRate": 10, "critDmgPct": 25, "bossDmgPct": 20, "atkPct": 12, "finalDmgPct": 5 }, "desc": "Lv 80 전용 보스 '마계의 대사관 루문' 처치" },
+    { "id": "m_seraph", "name": "별의 심판자", "grade": "legend", "cond": { "type": "raid", "boss": "seraph", "mode": "extreme" }, "stats": { "critRate": 12, "critDmgPct": 35, "bossDmgPct": 30, "ignoreDefPct": 15, "finalDmgPct": 8 }, "desc": "Lv 100 전용 보스 '성운의 집행자 세라핀' [익스트림] 처치" },
     { "id": "m_ancient", "name": "고대의 계약", "grade": "legend", "cond": { "type": "petGrade", "grade": "ancient" }, "stats": { "finalDmgPct": 5, "expPct": 10, "critRate": 6 }, "desc": "고대종 펫 획득" }
   ]
 };

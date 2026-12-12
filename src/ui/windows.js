@@ -462,21 +462,23 @@
       } else if (def.role === 'advance') {
         let text, buttons = [['close', '확인', true]];
         const q = BW.sys.quest.current(), blk = BW.sys.char.advBlock(), na = BW.sys.char.nextAdv();
-        if (q && q.type === 'talk' && q.npc === def.id) text = D.advance.call || D.advance.maxed;          // 전직의 부름
-        else if (blk === '') { text = na && na.reqQuest ? (D.advance.readyTrial || D.advance.ready) : D.advance.ready; buttons = [['advance', '전직한다!', true], ['close', '나중에']]; }
+        const DA = Object.assign({}, D.advance, (na && D.advance['t' + na.tier]) || {});   // DIR-021: 3차 전직은 대사 묶음 t3로 덮어쓴다
+        if (q && q.type === 'talk' && q.npc === def.id) text = DA.call || DA.maxed;          // 전직의 부름
+        else if (blk === '') { text = na && na.reqQuest ? (DA.readyTrial || DA.ready) : DA.ready; buttons = [['advance', '전직한다!', true], ['close', '나중에']]; }
         else if (blk === 'quest') {
           // DIR-019: 시련을 깼으면 '무엇을 · 얼마나' 남았는지 그대로 알려 주고, 서신을 다시 읽을 수 있게
-          const tq = BW.data.quests.find(x => x.type === 'trial'), passed = tq && st.flags[tq.flag || 'trial2'];
+          const QL = BW.data.quests, ri = na ? QL.findIndex(x => x.id === na.reqQuest) : -1;
+          const tq = QL.slice(0, ri < 0 ? QL.length : ri).reverse().find(x => x.type === 'trial'), passed = tq && st.flags[tq.flag || 'trial2'];   // 이번 전직 바로 앞의 시련
           const jq = na && BW.sys.quest.resolve(BW.data.quests.find(x => x.id === na.reqQuest));
           if (passed && jq) {
             const cur = BW.sys.quest.current(), onIt = cur && cur.id === jq.id;
-            text = (D.advance.needQuest || '').replace(/\{qtitle\}/g, jq.title).replace(/\{qdesc\}/g, jq.desc)
+            text = (DA.needQuest || '').replace(/\{qtitle\}/g, jq.title).replace(/\{qdesc\}/g, jq.desc)
               .replace(/\{qprog\}/g, onIt ? (BW.sys.quest.progressText(cur) || '진행 중') : '서신을 열면 시작');
             buttons = [['close', '확인', true]].concat(jq.letter ? [['letter', '✉ 서신 다시 읽기']] : []);
-          } else text = D.advance.needTrialLv || D.advance.needTrial;
+          } else text = DA.needTrialLv || DA.needTrial;
         }
-        else if (blk === 'lv') text = st.adv >= 1 ? (D.advance.needLv3 || D.advance.maxed) : D.advance.notYet;
-        else text = D.advance.maxed;
+        else if (blk === 'lv') text = st.adv >= 1 ? (DA.needLv3 || DA.maxed) : DA.notYet;
+        else text = DA.maxed;
         ui.open('npc', { def, text: fill(text), buttons });
         BW.sys.quest.notify('talk', { npc: def.id });
       }

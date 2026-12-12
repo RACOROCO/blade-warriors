@@ -27,7 +27,7 @@
 
   // ---------- 상태 ----------
   let tab = localStorage.getItem(TAB_KEY) || 'overview';
-  const opt = { pvSrc: 'sample', pvJob: 'warrior', pvLv: 15, pvGear: 'best', pvBuff: false, pvWin: 'stat', pvScale: 0.75, mapJob: 'warrior', eqJob: 'warrior', skJob: 'warrior', bossUp: 0, bossOpen: null };
+  const opt = { pvSrc: 'sample', pvJob: 'warrior', pvLv: 15, pvGear: 'best', pvBuff: false, pvWin: 'stat', pvScale: 0.75, mapJob: 'warrior', eqJob: 'warrior', skJob: 'warrior', bossUp: 0, bossOpen: null, fxJob: 'warrior', fxRev: 2, fxLast: '' };
 
   // ---------- 계산 도우미 (게임 함수 재사용) ----------
   const needExp = (lv, e) => { const x = e || workExp; return Math.floor((x.base * Math.pow(lv, x.pow) + x.add) * BW.sys.char.expScale(lv, x)); };   // 조정계수(scale) 포함 — 게임과 같은 공식
@@ -118,7 +118,7 @@
   // =========================================================
   // 화면 그리기
   // =========================================================
-  const TABS = [['overview', '📊 개요 · 로드맵'], ['ui', '🖥 UI 미리보기'], ['maps', '🗺 맵 · 몬스터'], ['equip', '🎒 장비 도감'], ['exp', '📈 경험치'], ['skills', '⚔ 스킬 편집기'], ['boss', '👹 보스 밸런스랩'], ['pets', '🐾 펫 · 특전 코드']];
+  const TABS = [['overview', '📊 개요 · 로드맵'], ['ui', '🖥 UI 미리보기'], ['maps', '🗺 맵 · 몬스터'], ['equip', '🎒 장비 도감'], ['exp', '📈 경험치'], ['skills', '⚔ 스킬 편집기'], ['boss', '👹 보스 밸런스랩'], ['fx', '✨ 스킬 이펙트'], ['pets', '🐾 펫 · 특전 코드']];
   function render() {
     const nM = Object.keys(D.monsters).length, nB = Object.values(D.monsters).filter(m => m.boss).length;
     root.innerHTML = `
@@ -336,6 +336,34 @@
   };
 
   // ---------- 8) 펫 · 개발자 특전 (pets.js · secrets.js) ----------
+  // ---------- ✨ 스킬 이펙트 (DIR-021) ----------
+  //   게임을 iframe으로 띄워(index.html?test&fxlab) 직업별 임시 캐릭터(Lv 150 · 3차 · 스킬 만렙)가 허수아비에게 스킬을 쓴다
+  //   ?test 라 운영자 세이브와 다른 칸 → 실제 캐릭터는 건드리지 않음 · 리버전 1 = 지금까지의 디자인 보관본(src/data/skillfx_rev1.js)
+  const FORM_KO = { melee: '근접', projectile: '투사체', dash: '돌진', area: '범위', pillar: '위·아래 층', channel: '키다운', install: '설치형', hyper: '하이퍼', buff: '버프' };
+  VIEWS.fx = () => {
+    const j = opt.fxJob, list = D.skills[j].filter(x => x.type !== 'passive');
+    const byTier = [0, 1, 2, 3].map(t => {
+      const L = list.filter(x => x.tier === t); if (!L.length) return '';
+      return `<div class="fx-tier"><b>${t ? t + '차' : '초보'}</b>${L.map(x => `<button class="dv-btn ${opt.fxLast === x.id ? 'pri' : ''}" data-dv="fxCast" data-id="${x.id}" title="${esc(x.desc || '')}">${esc(x.name)} <em class="pend">${FORM_KO[x.form || x.type] || ''}</em></button>`).join('')}</div>`;
+    }).join('');
+    const src = `index.html?test&fxlab&job=${j}&rev=${opt.fxRev}`;
+    return `<h2>스킬 이펙트 열람 <small>직업을 고르고 스킬 버튼을 누르면 오른쪽 게임 화면에서 바로 써 봅니다 · 키다운은 2.2초 누르고 있기</small></h2>
+      <div class="dv-ctrl">직업 ${JOBS.map(x => `<button class="dv-btn ${x === j ? 'pri' : ''}" data-dv="fxJob" data-j="${x}">${esc(D.jobs[x].name)}</button>`).join('')}
+        &nbsp; 디자인 <button class="dv-btn ${opt.fxRev === 1 ? 'pri' : ''}" data-dv="fxRev" data-v="1">리버전 1 (보관본 · ~0.2.14)</button><button class="dv-btn ${opt.fxRev === 2 ? 'pri' : ''}" data-dv="fxRev" data-v="2">현재 (스타일 2 · 0.2.15)</button>
+        <span class="dv-note" id="fx-st">게임 불러오는 중…</span></div>
+      <div class="fx-wrap"><div class="fx-side">${byTier}
+        <p class="dv-note">리버전 1 = DIR-011~020 이펙트를 그대로 얼려 둔 것 (src/data/skillfx_rev1.js). 이펙트 교체를 요청하실 때 '리버전 1 / 현재' 중 기준을 알려 주시면 됩니다.<br>3차 스킬의 큰 그림(키다운 · 설치 · 하이퍼)은 리버전 1 이후에 새로 생긴 것이라 두 디자인 모두에서 같은 모양으로 나옵니다 — 덧칠(히트스톱 · 섬광 · 불꽃 줄기 · 번짐)만 달라집니다.</p></div>
+        <iframe id="fx-frame" src="${src}" title="스킬 이펙트 실험실"></iframe></div>`;
+  };
+  const fxSend = m => { const f = document.getElementById('fx-frame'); if (f && f.contentWindow) f.contentWindow.postMessage(Object.assign({ to: 'fxlab' }, m), '*'); };
+  window.addEventListener('message', e => {
+    const d = e.data || {}; if (d.from !== 'fxlab') return;
+    const el = document.getElementById('fx-st'); if (!el) return;
+    if (d.cmd === 'ready') el.textContent = `준비 완료 — ${D.jobs[d.job].name} Lv 150 · 3차 · 스킬 만렙`;
+    if (d.cmd === 'cast') el.textContent = `▶ ${d.name}`;
+    if (d.cmd === 'rev') el.textContent = d.rev === 1 ? '리버전 1 디자인으로 보는 중' : '현재 디자인(스타일 2)으로 보는 중';
+  });
+
   VIEWS.pets = () => {
     const P = D.pets, G = P.grades, S = BW.devSecrets || { perks: [], pets: [] };
     const code = n => (S.pets.find(x => x.n === n) || {}).code || '?';
@@ -515,7 +543,13 @@
 //   SP 예산: Lv 61~100 × 3 = 120 → 직업마다 2차 스킬 상한 합계 120 (액티브 40 + 액티브 40 + 패시브 40) → 남는 SP 0
 //   form "pillar" = 세로 범위 공격: 가로 range(around면 양옆) × 위로 vUp · 아래로 vDown px → 내 위층 · 아래층 몬스터까지 맞는다 (층 간격 220px)
 //   fx: 2차 전용 연출 이름 (scenes/world_t3.js) · slot: 처음 배치될 칸 (스킬창에서 바꿀 수 있음)
-// (개발자 페이지 dev.html 스킬 편집기에서 내보낸 파일 · 직업별 미결 리버전 합본)
+// 3차 전직 스킬 (2026-12-12 DIR-021 · tier 3 · Lv 100 → 시련 보스 '성운의 집행자 세라핀' → 직업별 시험 → 3차 전직 · 4차는 Lv 150, 추후 업데이트)
+//   SP 예산 (만렙 150까지 딱 떨어지게): Lv 2~10 × 1 = 9 + Lv 11~150 × 3 = 420 → 합계 429
+//     초보~2차 상한 합계 280 (Lv 100까지 279 → 1칸 남음) + 3차 상한 합계 149 (키다운 30 + 설치 30 + 버프 30 + 하이퍼 10 + 패시브 49) = 429 → Lv 150에 모든 스킬 만렙 · 남는 SP 0
+//   form "channel" = 키다운: 누르고 있는 동안 tick초마다 공격 · 최대 maxSec초 · 틱마다 MP mpTick · 보스에게 bossMult배 · 이동속도 slow배 · 키를 떼거나 시간이 끝나면 쿨타임
+//   form "install" = 설치형: 발밑에 설치, dur초 동안 every초마다 radius 안 최대 targets마리 자동 공격 (같은 스킬은 1개만)
+//   form "hyper"   = 하이퍼: 쿨타임 20초 대신 1800%×12타 · 화면 대부분 + 위·아래 층 · 쓰는 순간 화면 연출
+//   look: 이펙트 모양 (world_skill3.js) — 키다운 slash / beam / rapid · 설치 sword / crystal / ballista / anchor / clone · 하이퍼 slash / nova / rain / cannon / eclipse
 // =============================================================
 `;
   const fmtObj = o => JSON.stringify(o).replace(/":/g, '": ').replace(/,"/g, ', "').replace(/\{"/g, '{ "').replace(/([^\s{[])\}/g, '$1 }');
@@ -540,6 +574,9 @@
     const a = b.dataset.dv, j = opt.skJob, no = +b.dataset.no;
     if (a === 'tab') { tab = b.dataset.t; localStorage.setItem(TAB_KEY, tab); render(); window.scrollTo(0, 0); }
     if (a === 'skjob') { opt.skJob = b.dataset.j; keepScroll(); }
+    if (a === 'fxJob') { opt.fxJob = b.dataset.j; opt.fxLast = ''; keepScroll(); }
+    if (a === 'fxRev') { opt.fxRev = +b.dataset.v; fxSend({ cmd: 'rev', rev: opt.fxRev }); document.querySelectorAll('[data-dv="fxRev"]').forEach(x => x.classList.toggle('pri', +x.dataset.v === opt.fxRev)); }
+    if (a === 'fxCast') { opt.fxLast = b.dataset.id; fxSend({ cmd: 'cast', id: b.dataset.id }); document.querySelectorAll('[data-dv="fxCast"]').forEach(x => x.classList.toggle('pri', x === b)); }
     if (a === 'apply') { savePatch(true); render(); alert(`미결 합본을 게임에 테스트 적용했습니다 (${patch.changes.length}건).\n게임(index.html)을 새로고침하면 반영됩니다.`); }
     if (a === 'patchOff') { patch.on = false; localStorage.setItem(PATCH_KEY, JSON.stringify(patch)); render(); }
     if (a === 'expReset') { workExp = clone(BASE_EXP); render(); }

@@ -365,6 +365,43 @@
       g.fillStyle(gold, 1); g.fillRect(w * 0.68, h * 0.56, w * 0.14, 5);
       g.fillStyle(coat, 1); g.fillCircle(w * 0.73, h * 0.6, w * 0.05);
     },
+    // ---- 2026-12-12 Lv 100 전용 보스 (DIR-021) — 성운의 집행자: 여섯 날개 + 별빛 후광 + 흰 갑옷 + 심판의 창 ----
+    seraph(g, w, h, c) {
+      const dk = shade(c, -0.55), lt = shade(c, 0.5), white = 0xeef6ff, gold = 0xffe07a;
+      g.fillStyle(0x000000, 0.25); g.fillEllipse(w / 2, h - 3, w * 0.6, 10);
+      // 후광 (머리 뒤 빛 고리)
+      g.fillStyle(c, 0.18); g.fillCircle(w / 2, h * 0.14, w * 0.3);
+      g.lineStyle(4, gold, 0.95); g.strokeCircle(w / 2, h * 0.13, w * 0.17);
+      // 여섯 날개: 위 · 가운데 · 아래 세 쌍 (바깥 = 짙은 색, 안쪽 = 밝은 깃)
+      [[0.12, 0.02, 0.36], [0.3, 0.0, 0.5], [0.46, 0.06, 0.62]].forEach(([y0, tipX, y1], i) => {
+        const a = 1 - i * 0.12;
+        g.fillStyle(dk, a);
+        g.fillTriangle(w * 0.5, h * (y0 + 0.14), w * tipX, h * y0, w * 0.2, h * y1);
+        g.fillTriangle(w * 0.5, h * (y0 + 0.14), w * (1 - tipX), h * y0, w * 0.8, h * y1);
+        g.fillStyle(lt, 0.7 * a);
+        g.fillTriangle(w * 0.48, h * (y0 + 0.15), w * (tipX + 0.08), h * (y0 + 0.03), w * 0.24, h * (y1 - 0.04));
+        g.fillTriangle(w * 0.52, h * (y0 + 0.15), w * (0.92 - tipX), h * (y0 + 0.03), w * 0.76, h * (y1 - 0.04));
+      });
+      // 흰 로브 (아래로 퍼짐) · 금 테두리
+      g.fillStyle(white, 1); g.fillTriangle(w * 0.36, h * 0.42, w * 0.64, h * 0.42, w * 0.74, h * 0.98); g.fillTriangle(w * 0.36, h * 0.42, w * 0.26, h * 0.98, w * 0.74, h * 0.98);
+      g.fillStyle(gold, 1); g.fillRect(w * 0.27, h * 0.95, w * 0.46, 4); g.fillRect(w * 0.49, h * 0.44, w * 0.02, h * 0.52);
+      g.fillStyle(c, 0.45); g.fillTriangle(w * 0.42, h * 0.6, w * 0.58, h * 0.6, w * 0.5, h * 0.9);
+      // 가슴 갑옷 · 별 보석
+      g.fillStyle(0xc8d8f0, 1); g.fillRoundedRect(w * 0.36, h * 0.26, w * 0.28, h * 0.18, 8);
+      g.fillStyle(gold, 1); g.fillRoundedRect(w * 0.3, h * 0.26, w * 0.12, h * 0.04, 3); g.fillRoundedRect(w * 0.58, h * 0.26, w * 0.12, h * 0.04, 3);
+      g.fillStyle(c, 1); g.fillTriangle(w * 0.5, h * 0.29, w * 0.535, h * 0.35, w * 0.465, h * 0.35); g.fillTriangle(w * 0.5, h * 0.4, w * 0.535, h * 0.34, w * 0.465, h * 0.34);
+      g.fillStyle(0xffffff, 1); g.fillCircle(w * 0.5, h * 0.345, 3);
+      // 얼굴 (가면처럼 매끈) · 빛나는 눈
+      g.fillStyle(0xf4f0ff, 1); g.fillRoundedRect(w * 0.41, h * 0.12, w * 0.18, h * 0.13, 12);
+      g.fillStyle(0xd8e4ff, 1); g.fillTriangle(w * 0.41, h * 0.14, w * 0.5, h * 0.08, w * 0.59, h * 0.14);
+      g.fillStyle(c, 1); g.fillRect(w * 0.44, h * 0.17, w * 0.04, h * 0.015); g.fillRect(w * 0.52, h * 0.17, w * 0.04, h * 0.015);
+      g.fillStyle(c, 0.35); g.fillCircle(w * 0.46, h * 0.177, 6); g.fillCircle(w * 0.54, h * 0.177, 6);
+      // 심판의 창 (오른손, 위로)
+      g.lineStyle(Math.max(4, w * 0.03), gold, 1); g.lineBetween(w * 0.76, h * 0.9, w * 0.84, h * 0.08);
+      g.fillStyle(lt, 1); g.fillTriangle(w * 0.84, h * 0.0, w * 0.8, h * 0.1, w * 0.88, h * 0.1);
+      g.fillStyle(0xffffff, 1); g.fillTriangle(w * 0.84, h * 0.02, w * 0.825, h * 0.08, w * 0.855, h * 0.08);
+      g.fillStyle(white, 1); g.fillCircle(w * 0.75, h * 0.48, w * 0.04);
+    },
     imp(g, w, h, c) {                       // 마계 사도: 작은 날개 달린 마족
       const dk = shade(c, -0.5);
       g.fillStyle(dk, 1); g.fillTriangle(w * 0.5, h * 0.4, 0, h * 0.1, w * 0.18, h * 0.6); g.fillTriangle(w * 0.5, h * 0.4, w, h * 0.1, w * 0.82, h * 0.6);

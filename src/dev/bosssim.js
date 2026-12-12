@@ -62,13 +62,25 @@
     const per = mult => Math.max(1, d.atk * mult * avg * (1 + d.dmgPct + d.bossDmg) * (1 - M.defRate * (1 - d.ignoreDef)) * (1 + crit * d.critDmg) * (1 + fd) - M.def);
     return withState(st, () => {
       const C = BW.sys.char; let best = { dps: 0, id: '' };
+      const cdOf = s => Math.max(ACTION_MIN, s.cd * (1 - (d.atkSpeed || 0) * (B.atkSpeedCdStep || 0)));
+      const own = s => s.type === 'attack' && !(s.maxLv > 0 && !(st.skills[s.id] > 0));
       C.jobSkills().forEach(s => {
-        if (s.type !== 'attack') return;
-        if (s.maxLv > 0 && !(st.skills[s.id] > 0)) return;
-        const cd = Math.max(ACTION_MIN, s.cd * (1 - (d.atkSpeed || 0) * (B.atkSpeedCdStep || 0)));
-        const v = per(C.skillDamage(s)) * (s.hits || 1) / cd;
+        if (!own(s) || s.form === 'channel' || s.form === 'install' || s.form === 'hyper') return;
+        const v = per(C.skillDamage(s)) * (s.hits || 1) / cdOf(s);
         if (v > best.dps) best = { dps: v, id: s.id, name: s.name };
       });
+      // DIR-021 3차 스킬: 주력기 위에 더한다
+      //   키다운 = maxSec초 동안 주력기 대신 씀 (더 셀 때만 · maxSec/(maxSec+쿨) 비율) · 하이퍼 = 쿨마다 hits타 · 설치형 = 쿨마다 dur초 자동 공격
+      let add = 0; const extra = [];
+      C.jobSkills().forEach(s => {
+        if (!own(s)) return;
+        if (s.form === 'channel') {
+          const v = per(C.skillDamage(s) * (s.bossMult || 1)) / s.tick, share = s.maxSec / (s.maxSec + cdOf(s));
+          if (v > best.dps) { add += (v - best.dps) * share; extra.push(s.name); }
+        } else if (s.form === 'hyper') { add += per(C.skillDamage(s)) * s.hits / cdOf(s); extra.push(s.name); }
+        else if (s.form === 'install') { add += per(C.skillDamage(s)) * Math.floor(s.dur / s.every) / Math.max(cdOf(s), s.dur); extra.push(s.name); }
+      });
+      if (add) best = { dps: best.dps + add, id: best.id, name: best.name + ' + ' + extra.join(' · ') };
       return best;
     });
   }

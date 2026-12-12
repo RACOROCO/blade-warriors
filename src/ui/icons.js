@@ -65,12 +65,45 @@
     // ---------- 도적 ----------
     t_brand: () => glow('#6a3aff') + `<circle cx="24" cy="24" r="15" fill="none" stroke="#d27bff" stroke-width="2"/><path d="M24 11 L27 21 L37 24 L27 27 L24 37 L21 27 L11 24 L21 21 Z" fill="#2a1440" stroke="#fbefff" stroke-width="1.5"/><circle cx="24" cy="24" r="3" fill="#ff4dd2"/>` + T2(),
     t_bladerain: () => glow('#d27bff') + [10, 20, 30, 38].map((x, i) => `<g transform="translate(${x} ${14 + (i % 2) * 10}) rotate(180)"><path d="M0 -9 L2.5 -5 L2.5 6 L-2.5 6 L-2.5 -5 Z" fill="#fbefff"/><rect x="-4" y="6" width="8" height="2" fill="#6a3aff"/></g>`).join('') + `<path d="M4 42 H44" stroke="#d27bff" stroke-width="2"/>` + T2(),
-    t_night: () => glow('#2a1440') + `<path d="M30 8 A16 16 0 1 0 40 32 A12 12 0 1 1 30 8 Z" fill="#fbefff"/>` + star(16, 34, 0.5, '#d27bff') + star(12, 14, 0.35, '#ffffff') + T2()
+    t_night: () => glow('#2a1440') + `<path d="M30 8 A16 16 0 1 0 40 32 A12 12 0 1 1 30 8 Z" fill="#fbefff"/>` + star(16, 34, 0.5, '#d27bff') + star(12, 14, 0.35, '#ffffff') + T2(),
+    // ---------- 3차 스킬 (DIR-021): 하늘색 테두리 + 'Ⅲ' 배지 · 하이퍼는 붉은 테두리 ----------
+    w_chain: () => glow('#ffc94a') + [-40, 0, 40].map(r => sword(24, 25, r, '#fff8e0')).join('') + `<path d="M6 40 Q24 30 42 40" stroke="#ffc94a" stroke-width="2" fill="none"/>` + T3(),
+    w_ward: () => glow('#ffd34d') + `<ellipse cx="24" cy="40" rx="17" ry="4" fill="none" stroke="#ffd34d" stroke-width="2"/>` + sword(24, 22, 180, '#fff8e0') + `<path d="M24 4 V10" stroke="#fff" stroke-width="2"/>` + T3(),
+    w_awaken: () => glow('#ff9a3a') + `<circle cx="24" cy="24" r="14" fill="none" stroke="#ffe07a" stroke-width="2.5"/>` + sword(24, 24, 0, '#ffffff') + `<path d="M24 4 L26 9 L22 9 Z M24 44 L26 39 L22 39 Z M4 24 L9 22 L9 26 Z M44 24 L39 22 L39 26 Z" fill="#ffe07a"/>` + T3(),
+    w_ender: () => glow('#ff6a2a') + `<path d="M24 2 V46" stroke="#fff3b0" stroke-width="9" opacity=".35"/><path d="M24 2 V46" stroke="#ffffff" stroke-width="3"/><path d="M6 14 L42 34 M6 34 L42 14" stroke="#ffc94a" stroke-width="2" opacity=".7"/>` + T3(true),
+    w_saint: () => glow('#ffd34d') + sword(17, 26, -20, '#fff8e0') + sword(31, 26, 20, '#fff8e0') + `<circle cx="24" cy="9" r="6" fill="none" stroke="#ffe07a" stroke-width="2.5"/>` + T3(),
+    m_beam: () => glow('#4fd8ff') + `<path d="M4 24 H44" stroke="#4fd8ff" stroke-width="10" opacity=".35"/><path d="M4 24 H44" stroke="#ffffff" stroke-width="3.5"/><circle cx="8" cy="24" r="6" fill="#c9b6ff"/>` + T3(),
+    m_tower: () => glow('#8a6aff') + `<path d="M24 4 L33 20 L24 40 L15 20 Z" fill="#b48cff" stroke="#f4eeff" stroke-width="1.5"/><path d="M24 8 L28 20 L24 32 L20 20 Z" fill="#e8dcff"/><ellipse cx="24" cy="43" rx="12" ry="3" fill="#4fd8ff" opacity=".7"/>` + T3(),
+    m_nebula: () => glow('#5a6aff') + `<circle cx="24" cy="24" r="16" fill="#b070ff" opacity=".3"/><path d="M24 8 Q34 24 24 40 Q14 24 24 8 Z" fill="#cfe8ff"/><path d="M8 24 Q24 34 40 24 Q24 14 8 24 Z" fill="#9ad8ff" opacity=".8"/><circle cx="24" cy="24" r="4" fill="#fff"/>` + T3(),
+    m_bigbang: () => glow('#ff70c0') + `<circle cx="24" cy="24" r="16" fill="#ff9ad8" opacity=".35"/><circle cx="24" cy="24" r="9" fill="#ffffff"/>` + [0, 45, 90, 135].map(r => `<path d="M24 2 L26 18 L22 18 Z" fill="#cfe8ff" transform="rotate(${r} 24 24)"/><path d="M24 46 L26 30 L22 30 Z" fill="#cfe8ff" transform="rotate(${r} 24 24)"/>`).join('') + T3(true),
+    m_sage: () => glow('#4fd8ff') + `<circle cx="24" cy="24" r="15" fill="none" stroke="#9ad8ff" stroke-width="2"/><circle cx="24" cy="24" r="8" fill="none" stroke="#c9b6ff" stroke-width="2"/>` + star(24, 24, 0.6, '#ffffff') + T3(),
+    a_storm: () => glow('#6dffb4') + [14, 22, 30].map((y, i) => arrow(22 + i * 3, y, 0, '#effff6')).join('') + `<path d="M4 38 H44" stroke="#6dffb4" stroke-width="2"/>` + T3(),
+    a_ballista: () => glow('#2fc8ff') + `<rect x="8" y="30" width="30" height="5" fill="#6a5a3a"/><path d="M30 14 Q40 24 30 34" stroke="#c9a87a" stroke-width="3" fill="none"/>` + arrow(22, 24, 0, '#6dffb4') + `<circle cx="13" cy="38" r="3" fill="#3a4a5a"/><circle cx="33" cy="38" r="3" fill="#3a4a5a"/>` + T3(),
+    a_stareye: () => glow('#6dffb4') + `<path d="M4 24 Q24 6 44 24 Q24 42 4 24 Z" fill="#0a2a1a" stroke="#6dffb4" stroke-width="2"/><circle cx="24" cy="24" r="7" fill="#6dffb4"/><circle cx="24" cy="24" r="3" fill="#ffffff"/>` + T3(),
+    a_meteor: () => glow('#ffd34d') + [[14, 10], [26, 6], [36, 14]].map(([x, y]) => `<path d="M${x + 8} ${y - 6} L${x - 6} ${y + 22}" stroke="#fff3b0" stroke-width="3"/><circle cx="${x - 6}" cy="${y + 22}" r="3.5" fill="#ffffff"/>`).join('') + T3(true),
+    a_ace: () => glow('#2fc8ff') + `<circle cx="24" cy="24" r="15" fill="none" stroke="#6dffb4" stroke-width="2"/><circle cx="24" cy="24" r="8" fill="none" stroke="#6dffb4" stroke-width="2"/>` + arrow(24, 24, -45, '#ffffff') + T3(),
+    p_rush: () => glow('#ffae42') + fist(18, 20, 0.8) + fist(30, 30, 0.8) + `<path d="M6 12 L14 16 M4 26 L12 26 M40 18 L46 14" stroke="#fff1a0" stroke-width="2.5"/>` + T3(),
+    p_anchor: () => glow('#ffae42') + `<path d="M24 6 V38 M14 14 H34" stroke="#cfd8e0" stroke-width="4"/><path d="M10 28 Q24 46 38 28" stroke="#cfd8e0" stroke-width="4" fill="none"/><path d="M30 6 L22 18 L28 18 L22 28" stroke="#fff1a0" stroke-width="2" fill="none"/>` + T3(),
+    p_admiral: () => glow('#ff4a2a') + `<path d="M10 30 L38 30 L34 38 L14 38 Z" fill="#8a5a2a"/><path d="M24 8 V30" stroke="#cfd8e0" stroke-width="2.5"/><path d="M24 8 L38 16 L24 24 Z" fill="#ff4a2a"/><circle cx="24" cy="8" r="2.5" fill="#ffd34d"/>` + T3(),
+    p_cannon: () => glow('#ff4a2a') + `<rect x="6" y="18" width="24" height="12" rx="4" fill="#3a3a4a" stroke="#cfd8e0" stroke-width="1.5"/><path d="M30 24 H46" stroke="#ffd34d" stroke-width="9" opacity=".4"/><path d="M30 24 H46" stroke="#ffffff" stroke-width="3"/><circle cx="12" cy="34" r="4" fill="#5a3a20"/>` + T3(true),
+    p_will: () => glow('#ffae42') + fist(24, 22, 1.1, '#ffd34d') + `<circle cx="24" cy="22" r="17" fill="none" stroke="#ff4a2a" stroke-width="2"/>` + T3(),
+    t_flurry: () => glow('#d27bff') + [0, 60, 120, 180, 240, 300].map(r => `<g transform="rotate(${r} 24 24)">` + star(24, 10, 0.32, '#fbefff') + `</g>`).join('') + `<circle cx="24" cy="24" r="4" fill="#6a3aff"/>` + T3(),
+    t_clone: () => glow('#6a3aff') + `<circle cx="18" cy="16" r="5" fill="#2a1440" stroke="#d27bff"/><rect x="13" y="22" width="10" height="16" rx="3" fill="#2a1440" stroke="#d27bff"/><circle cx="31" cy="16" r="5" fill="#fbefff"/><rect x="26" y="22" width="10" height="16" rx="3" fill="#d27bff"/>` + T3(),
+    t_eclipse: () => glow('#2a1440') + `<circle cx="24" cy="24" r="13" fill="#d27bff"/><circle cx="29" cy="20" r="12" fill="#0a0414"/>` + T3(),
+    t_umbra: () => glow('#2a1440') + `<circle cx="24" cy="22" r="17" fill="#d27bff" opacity=".35"/><circle cx="24" cy="22" r="12" fill="#05000c" stroke="#fbefff" stroke-width="2"/>` + [-30, 30].map(r => `<path d="M24 34 L28 46 L20 46 Z" fill="#d27bff" transform="rotate(${r} 24 22)"/>`).join('') + T3(true),
+    t_assassin: () => glow('#6a3aff') + `<path d="M10 38 L34 10" stroke="#fbefff" stroke-width="3"/><path d="M38 38 L14 10" stroke="#d27bff" stroke-width="3"/><circle cx="24" cy="24" r="4" fill="#ff4dd2"/>` + T3()
   };
   // 2차 스킬 문장: 금빛 테두리 + 'Ⅱ' 배지 (function 선언이라 위 표에서 먼저 써도 된다)
   function T2() {
     return `<rect x="1.5" y="1.5" width="45" height="45" rx="7" fill="none" stroke="#ffd34d" stroke-width="2" opacity=".9"/>` +
       `<path d="M38 2 L46 2 L46 10 Z" fill="#ffd34d"/><text x="44.6" y="7.6" font-size="5.6" font-weight="900" fill="#3a2600" text-anchor="end" font-family="sans-serif">Ⅱ</text>`;
+  }
+
+  // 3차 스킬 문장: 하늘색 테두리 + 'Ⅲ' 배지 · 하이퍼(hyper=true)는 붉은 테두리
+  function T3(hyper) {
+    const c = hyper ? '#ff5a6a' : '#7fe3ff';
+    return `<rect x="1.5" y="1.5" width="45" height="45" rx="7" fill="none" stroke="${c}" stroke-width="2.2" opacity=".95"/>` +
+      `<path d="M36 2 L46 2 L46 12 Z" fill="${c}"/><text x="44.8" y="8" font-size="5.6" font-weight="900" fill="#02101f" text-anchor="end" font-family="sans-serif">Ⅲ</text>`;
   }
 
   // 스킬 ID → <svg> 문자열. 없는 ID면 이름 두 글자를 보여 준다

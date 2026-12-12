@@ -168,7 +168,7 @@
       r.aura = { stacks: 0, corruptNext: t + A.corrupt.every * 1000, cleanseNext: t + 6000, flame: null };
       // 화면 가장자리 붉은 기운 (맥박)
       const cam = this.cameras.main;
-      this.auraFx = this.add.rectangle(cam.width / 2, cam.height / 2, cam.width, cam.height, RED, 0.06).setScrollFactor(0).setDepth(43).setBlendMode(ADD());
+      this.auraFx = this.add.rectangle(cam.width / 2, cam.height / 2, cam.width, cam.height, A.screenTint ? U.hex(A.screenTint) : RED, 0.06).setScrollFactor(0).setDepth(43).setBlendMode(ADD());
       this.tweens.add({ targets: this.auraFx, alpha: 0.14, duration: 1400, yoyo: true, repeat: -1 });
       this.time.delayedCall(1800, () => BW.bus.emit('banner', `${A.icon} ${A.name}`, A.desc, 'boss', [A.corrupt.desc, A.cleanse.desc]));
     },
@@ -192,7 +192,7 @@
         const core = this.add.image(fx, fy, 'fx_dot').setTint(0xfff6d0).setScale(2.2).setDepth(9).setBlendMode(ADD());
         this.tweens.add({ targets: [fl, core], scale: '+=0.25', duration: 420, yoyo: true, repeat: -1 });
         s.flame = { x: fx, y: fy, until: t + A.cleanse.sec * 1000, objs: [fl, core] };
-        this.floatText(fx, fy - 50, `🔥 ${A.cleanse.name}`, '#fff6d0', 18);
+        this.floatText(fx, fy - 50, `${A.cleanse.icon || '🔥'} ${A.cleanse.name}`, '#fff6d0', 18);
       }
       if (s.flame) {
         const f = s.flame, p = this.player;

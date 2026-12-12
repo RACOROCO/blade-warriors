@@ -36,12 +36,16 @@
       mv.forEach(([act, from, to]) => { if (kb[act] === from) kb[act] = to; });
     }
     // 스킬 칸 4~6 (DIR-017): 새 기본 키(Q E R)를 이미 다른 동작에 쓰고 있으면 빈 칸으로 둔다 (스킬창에서 직접 지정)
-    ['skill4', 'skill5', 'skill6'].forEach(k => {
+    // DIR-021: 스킬 칸 7·8 (F · G) — 예전 캐릭터는 키 설정에 칸 자체가 없으니 기본 키를 넣는다 (이미 쓰는 키면 빈 칸)
+    ['skill7', 'skill8'].forEach(k => { if (!(k in st.keybinds)) st.keybinds[k] = BW.data.keys.defaults[k] || ''; });
+    ['skill4', 'skill5', 'skill6', 'skill7', 'skill8'].forEach(k => {
       const v = st.keybinds[k]; if (!v) return;
       if (Object.keys(st.keybinds).some(o => o !== k && st.keybinds[o] === v)) st.keybinds[k] = '';
     });
     // DIR-018 (2026-12-12): 0.2.11에서 '3차'로 부르던 Lv 60 전직을 '2차'로 정정 → 이미 전직한 캐릭터(adv 3)는 2로, 시련 기록도 새 이름으로
     if (st.adv >= 3 && !(BW.data.balance.advTiers || []).includes(3)) st.adv = 2;
+    // DIR-021: 3차 전직(Lv 100)이 열렸다 — 예전(0.2.11 이전) 이름 '3차'로 저장된 Lv 60 전직 캐릭터는 2차로 (3차 시련을 깨지 않은 경우)
+    if (st.adv >= 3 && !(st.flags && st.flags.trial100) && st.lv < 100) st.adv = 2;
     if (st.flags && st.flags.trial3) { st.flags.trial2 = true; delete st.flags.trial3; }
     st.slotMap = st.slotMap || {};
     st.potSlots = st.potSlots || {};

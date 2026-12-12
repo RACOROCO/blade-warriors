@@ -85,7 +85,15 @@
       `<ellipse cx="150" cy="80" rx="18" ry="8" fill="#b45aff" opacity=".85"/><ellipse cx="170" cy="83" rx="9" ry="4" fill="#d28aff"/>`,
     field12: (M, r) => stars(r, 26, 60) + `<rect x="84" y="40" width="32" height="46" fill="#2a2440"/><rect x="80" y="36" width="40" height="6" fill="#ffd24d"/><path d="M84 40 L100 18 L116 40 Z" fill="#3a2a6a"/>` +
       `<rect x="92" y="54" width="16" height="22" fill="#0a0614"/><circle cx="100" cy="62" r="3" fill="#ff4dd2"/>` +
-      [30, 160].map(x => `<rect x="${x}" y="50" width="12" height="36" fill="#3a2a6a"/><rect x="${x + 2}" y="56" width="8" height="3" fill="#b48cff"/>`).join('')
+      [30, 160].map(x => `<rect x="${x}" y="50" width="12" height="36" fill="#3a2a6a"/><rect x="${x + 2}" y="56" width="8" height="3" fill="#b48cff"/>`).join(''),
+    // ---- 성운 회랑 (DIR-021, Lv 100~150) ----
+    field13: (M, r) => stars(r, 30, 70) + [[40, 60, 34], [110, 46, 44], [166, 64, 28]].map(([x, y, w]) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="7" fill="#2a3a7a"/><path d="M${x - w} ${y} Q${x} ${y + 26} ${x + w} ${y} Z" fill="#1a2250"/><ellipse cx="${x}" cy="${y - 2}" rx="${w - 4}" ry="3" fill="#9ad8ff" opacity=".6"/>`).join('') +
+      `<circle cx="150" cy="22" r="10" fill="#cfe8ff" opacity=".25"/><circle cx="150" cy="22" r="4" fill="#ffffff"/>`,
+    field14: (M, r) => stars(r, 30, 70) + `<path d="M20 30 L60 46 L96 26 L140 40 L180 22" stroke="#cfe8ff" stroke-width="1" fill="none" opacity=".6"/>` +
+      [[20, 30], [60, 46], [96, 26], [140, 40], [180, 22]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff"/>`).join('') +
+      [40, 100, 160].map((x, i) => `<rect x="${x - 6}" y="${54 + i % 2 * 8}" width="12" height="${32 - i % 2 * 8}" fill="#2a3a6a"/><path d="M${x - 9} ${54 + i % 2 * 8} L${x} ${44 + i % 2 * 8} L${x + 9} ${54 + i % 2 * 8} Z" fill="#3a4a8a"/>`).join(''),
+    field15: (M, r) => stars(r, 26, 70) + `<circle cx="100" cy="48" r="34" fill="#b070ff" opacity=".18"/><circle cx="100" cy="48" r="22" fill="#5a6aff" opacity=".35"/><circle cx="100" cy="48" r="10" fill="#cfe8ff"/>` +
+      `<ellipse cx="100" cy="48" rx="46" ry="8" fill="none" stroke="#ff9ad8" stroke-width="1.4" opacity=".7"/>` + [[36, 70], [166, 66]].map(([x, y]) => `<path d="M${x} ${y - 22} L${x + 10} ${y} L${x} ${y + 14} L${x - 10} ${y} Z" fill="#8a6aff" opacity=".85"/>`).join('')
   };
   // 맵 썸네일 SVG (가로 200 × 세로 110). grey = 잠긴 맵이면 회색조
   const artCache = {};
@@ -123,8 +131,26 @@
       <text x="500" y="28" text-anchor="middle" font-size="22" font-weight="800" fill="#bff3ff" letter-spacing="6">THE ABYSS · 심연 세계</text></svg>`;
     return abyssArtCache;
   }
+  // 성운 회랑 전경 (DIR-021): 별바다 위 떠 있는 세 개의 섬을 별자리 선으로 잇는다
+  let nebulaArtCache = null;
+  function nebulaArt() {
+    if (nebulaArtCache) return nebulaArtCache;
+    const r = rng(113), isl = [[200, 192, '#9ad8ff', 120], [500, 120, '#cfe8ff', 130], [800, 174, '#ff9ad8', 120]];
+    const st = Array.from({ length: 160 }, () => `<circle cx="${(r() * 1000).toFixed(0)}" cy="${(r() * 300).toFixed(0)}" r="${(0.4 + r() * 1.4).toFixed(1)}" fill="#fff" opacity="${(0.3 + r() * 0.7).toFixed(2)}"/>`).join('');
+    const neb = [[180, 90, '#5a6aff'], [520, 230, '#b070ff'], [860, 80, '#50d0ff']].map(([x, y, c]) => `<ellipse cx="${x}" cy="${y}" rx="220" ry="90" fill="${c}" opacity=".13"/>`).join('');
+    const land = isl.map(([x, y, c, w]) => `<ellipse cx="${x}" cy="${y + 26}" rx="${w + 30}" ry="34" fill="${c}" opacity=".12"/><path d="M${x - w} ${y} Q${x} ${y + 90} ${x + w} ${y} Z" fill="#141c40" stroke="${c}" stroke-opacity=".5"/>` +
+      `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="16" fill="#26306a" stroke="${c}" stroke-width="2"/>` +
+      Array.from({ length: 5 }, () => { const cx = x - w * 0.7 + r() * w * 1.4, h = 14 + r() * 24; return `<path d="M${cx.toFixed(0)} ${y - 4} L${(cx + 6).toFixed(0)} ${(y - 4 - h).toFixed(0)} L${(cx + 12).toFixed(0)} ${y - 4} Z" fill="${c}" opacity=".8"/>`; }).join('')).join('');
+    const path = `<path d="M200 192 Q350 120 500 120 Q650 120 800 174" stroke="#cfe8ff" stroke-width="2" stroke-dasharray="3 8" fill="none" opacity=".8"/>`;
+    nebulaArtCache = `<svg class="wm-world" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs><linearGradient id="nbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#01020c"/><stop offset="1" stop-color="#1a2a6a"/></linearGradient></defs>
+      <rect width="1000" height="300" fill="url(#nbg)"/>${neb}${st}${path}${land}
+      <text x="500" y="34" text-anchor="middle" font-size="22" font-weight="800" fill="#cfe8ff" letter-spacing="6">NEBULA CORRIDOR · 성운 회랑</text></svg>`;
+    return nebulaArtCache;
+  }
   ui.worldArt = (art) => {
     if (art === 'abyss') return abyssArt();
+    if (art === 'nebula') return nebulaArt();
     if (worldArtCache) return worldArtCache;
     const r = rng(42), INK = '#2b1d12';
     const f1 = v => v.toFixed(1);

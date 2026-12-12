@@ -19,8 +19,13 @@
 
   // ---------------- 서신 ----------------
   let pending = null;          // 날아오기를 기다리는 퀘스트 (같은 서신이 두 번 날아오지 않게)
+  // DIR-021: townOnly 서신(보스를 쓰러뜨린 뒤의 서신)은 마을에 돌아와야 날아온다 — 원정 맵·사냥터에서는 미뤄 두고,
+  //   마을에 들어오는 순간(world.js → quest.letterDue) 다시 보낸다
+  const inTown = () => !!(BW.world && BW.world.M && (BW.world.M.town || BW.world.mapId === 'village'));
+  const held = q => { const t = L(q) || {}; return t.townOnly && !inTown(); };
   function arrive(q) {
     if (!q || !q.letter || !S()) return;
+    if (held(q)) return;
     if (pending && pending.id === q.id) return;
     if (ui.isOpen('letter')) return;
     pending = q;
@@ -29,16 +34,17 @@
   // 다른 창(보스 원정 결과 등)이 열려 있으면 다 닫힐 때까지 기다렸다가 날아온다
   function wait(n) {
     const q = pending; if (!q || !S()) { pending = null; return; }
+    if (held(q)) { pending = null; return; }                 // 기다리는 사이 마을을 떠났으면 다음에 마을에 올 때
     if ((ui.anyOpen && ui.anyOpen()) || !BW.world) { if (n < 400) setTimeout(() => wait(n + 1), 700); else pending = null; return; }
-    fly(() => { pending = null; open(q, false); });
+    fly(q, () => { pending = null; open(q, false); });
   }
   // 봉투가 화면 오른쪽 위에서 가운데로 날아오는 연출 (약 1.2초)
-  function fly(done) {
+  function fly(q, done) {
     ui.sfx && ui.sfx('rare');
     const el = document.createElement('div');
     el.className = 'letter-fly';
     el.style.setProperty('--c', jobColor());
-    el.innerHTML = `<div class="lf-env"><i class="lf-flap"></i><b class="lf-seal">${esc((L() || {}).seal || '✉')}</b></div><span class="lf-cap">✉ 전직관 카엘의 서신이 도착했다!</span>`;
+    el.innerHTML = `<div class="lf-env"><i class="lf-flap"></i><b class="lf-seal">${esc((L(q) || {}).seal || '✉')}</b></div><span class="lf-cap">✉ 전직관 카엘의 서신이 도착했다!</span>`;
     document.body.appendChild(el);
     let ended = false;
     const end = () => { if (ended) return; ended = true; el.remove(); done(); };
@@ -56,11 +62,11 @@
     const a = ui.winArg('letter'); ui.close('letter');
     if (a && !a.reread) {
       ui.sfx && ui.sfx('quest');
-      ui.banner('📜 마지막 시험 시작', `${a.q.title}`, 'quest', [a.q.desc]);
+      ui.banner(a.q.type === 'trial' ? '⚔ 시련 시작' : '📜 마지막 시험 시작', `${a.q.title}`, 'quest', [a.q.desc]);
     }
   }
   ui.registerWindow('letter', {
-    title: () => '✉ ' + ((L() || {}).title || '서신'), cls: 'w-letter',
+    title: a => '✉ ' + ((L(a && a.q) || {}).title || '서신'), cls: 'w-letter',   // DIR-021: 퀘스트마다 서신 제목 (3차 부름 · 3차 서신)
     render(a) {
       const q = a.q, t = L(q) || {}, st = S();
       const cur = BW.sys.quest.current(), onIt = cur && cur.id === q.id;
