@@ -91,6 +91,8 @@
       if (M.arena) this.raidStart(); else BW.sys.raid.leave();   // 보스 원정 방 (world_raid.js)
       if (BW.sys.fx.libActive()) this.libStart(BW.sys.fx.libCfg(), true);
       BW.sys.quest.check();                 // '맵 이동' 퀘스트 등 즉시 판정
+      // DIR-019: 시련을 깼는데 퀘스트가 앞에 멈춰 있으면 정리 · 못 읽은 전직 서신이 있으면 다시 (원정 방 밖에서만)
+      if (!M.arena) this.time.delayedCall(1200, () => { if (BW.world === this && !BW.sys.quest.syncTrial()) BW.sys.quest.letterDue(); });
       if (U.isTest()) this.debugTools();
     }
 
@@ -896,6 +898,19 @@
       this.cameras.main.flash(500, 180, 230, 255);
       for (let i = 0; i < 3; i++) this.time.delayedCall(i * 200, () => this.ringFx(p.x, p.y, 0xc58bff, 3 + i));
       this.burst(p.x, p.y, 0xe8d8ff, 40, 200);
+      // 2차 이상 (DIR-019): 하늘에서 내려오는 빛기둥 + 직업 색 고리 + 흔들림 — 전직에 '의식'의 무게를
+      if (BW.state.adv >= 2) {
+        const col = Phaser.Display.Color.HexStringToColor(BW.data.jobs[BW.state.job].color || '#c58bff').color;
+        const top = this.cameras.main.worldView.y - 40, h = p.y - top + 40;
+        const beam = this.add.rectangle(p.x, top + h / 2, 30, h, 0xffffff, 0.85).setDepth(60).setBlendMode(Phaser.BlendModes.ADD);
+        const glow = this.add.rectangle(p.x, top + h / 2, 140, h, col, 0.35).setDepth(59).setBlendMode(Phaser.BlendModes.ADD);
+        beam.scaleX = 0.1; glow.scaleX = 0.1;
+        this.tweens.add({ targets: [beam, glow], scaleX: 1, duration: 260, ease: 'Cubic.easeOut' });
+        this.tweens.add({ targets: [beam, glow], alpha: 0, delay: 1400, duration: 900, onComplete: () => { beam.destroy(); glow.destroy(); } });
+        this.cameras.main.shake(380, 0.006);
+        for (let i = 0; i < 5; i++) this.time.delayedCall(250 + i * 180, () => this.ringFx(p.x, p.y, col, 4 + i));
+        this.time.delayedCall(500, () => this.burst(p.x, p.y - 40, col, 50, 260));
+      }
     }
 
     // ---------------------------------------------------------

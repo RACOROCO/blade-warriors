@@ -43,7 +43,8 @@
     // DIR-018 (2026-12-12): 0.2.11에서 '3차'로 부르던 Lv 60 전직을 '2차'로 정정 → 이미 전직한 캐릭터(adv 3)는 2로, 시련 기록도 새 이름으로
     if (st.adv >= 3 && !(BW.data.balance.advTiers || []).includes(3)) st.adv = 2;
     if (st.flags && st.flags.trial3) { st.flags.trial2 = true; delete st.flags.trial3; }
-    st.slotMap = st.slotMap || {};                 // 스킬 키 배치 { 칸: 스킬ID } — 비어 있으면 기본 배치
+    st.slotMap = st.slotMap || {};
+    st.potSlots = st.potSlots || {};      // DIR-019: 1·2번 물약 칸에 등록한 포션                 // 스킬 키 배치 { 칸: 스킬ID } — 비어 있으면 기본 배치
     st.flags = st.flags || {};
     st.flags.perks = st.flags.perks || {};
     st.settings = Object.assign({ guideOpen: true, questAlpha: 0.92, questMini: false }, st.settings || {});

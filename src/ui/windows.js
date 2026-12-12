@@ -63,12 +63,13 @@
       const bag = st.bag.map((b, i) => {
         if (!b) return `<div class="cell empty" data-a="bagsel" data-i="${i}"></div>`;
         const it = item(b.id), blocked = it.type === 'equip' && BW.sys.inv.equipBlock(it);
-        return `<div class="cell${invSel && invSel.bag === i ? ' sel' : ''}${blocked ? ' no' : ''}" data-a="bagsel" data-i="${i}" title="${esc(it.name)}">${ui.icon(b.id)}${b.n > 1 ? `<b class="n">${b.n}</b>` : ''}${better(it) ? '<i class="up">▲</i>' : ''}</div>`;
+        return `<div class="cell${invSel && invSel.bag === i ? ' sel' : ''}${blocked ? ' no' : ''}" data-a="bagsel" data-i="${i}" title="${esc(it.name)}">${ui.icon(b.id)}${b.n > 1 ? `<b class="n">${b.n}</b>` : ''}${better(it) ? '<i class="up">▲</i>' : ''}${potBadge(b.id)}</div>`;
       }).join('');
       let det = '<div class="empty">아이템을 누르면 정보가 보입니다<br><small>두 번 누르면 바로 장착/사용</small></div>';
       if (invSel && invSel.bag != null && st.bag[invSel.bag]) {
         const id = st.bag[invSel.bag].id, it = item(id);
-        const btn = it.type === 'equip' ? '<button class="pri" data-a="equip">장착</button>' : it.type === 'use' ? '<button class="pri" data-a="use">사용</button>' : '<small class="muted">상인 모모에게 팔 수 있어요</small>';
+        let btn = it.type === 'equip' ? '<button class="pri" data-a="equip">장착</button>' : it.type === 'use' ? '<button class="pri" data-a="use">사용</button>' : '<small class="muted">상인 모모에게 팔 수 있어요</small>';
+        if (BW.sys.inv.isPotion(id)) btn += potRegBtns(id);      // DIR-019: 1·2번 물약 칸 등록
         det = detailHtml(id, btn);
       } else if (invSel && invSel.eq && st.equip[invSel.eq]) {
         det = detailHtml(st.equip[invSel.eq], '<button data-a="unequip">해제</button>');
@@ -95,6 +96,45 @@
         invSel = { eq: s }; ui.rerender(['inven']);
       } else if (a === 'equip' || a === 'use') { quickUse(invSel.bag); }
       else if (a === 'unequip') { BW.sys.inv.unequip(invSel.eq); invSel = null; ui.rerender(['inven']); }
+      else if (a === 'potreg') { const id = st.bag[invSel.bag] && st.bag[invSel.bag].id; const k = b.dataset.k; BW.sys.inv.setPotSlot(k, BW.sys.inv.potSlot(k) === id ? null : id); }
+    }
+  });
+  // ---- 1·2번 물약 칸 등록 (DIR-019) ----
+  const potKey = k => esc(BW.sys.input.keyName(k === 'hp' ? 'hpPotion' : 'mpPotion'));
+  function potBadge(id) {
+    const r = ['hp', 'mp'].filter(k => BW.sys.inv.potSlot(k) === id);
+    return r.length ? `<i class="potreg">${r.map(potKey).join('·')}</i>` : '';
+  }
+  function potRegBtns(id) {
+    return `<div class="potregs">${['hp', 'mp'].map(k => {
+      const on = BW.sys.inv.potSlot(k) === id;
+      return `<button data-a="potreg" data-k="${k}" class="${on ? 'on' : ''}">${on ? `${potKey(k)}번 칸 해제` : `${potKey(k)}번 물약 칸에 등록`}</button>`;
+    }).join('')}</div>`;
+  }
+  // HUD의 물약 칸을 누르면 여는 '물약 칸 등록' 창 — 가방 속 회복 포션 중 고르기 (휴대폰도 같은 창)
+  ui.registerWindow('potpick', {
+    title: '🧪 물약 칸 등록', cls: 'w-potpick',
+    render() {
+      const st = S(), ids = [];
+      st.bag.forEach(b => { if (b && BW.sys.inv.isPotion(b.id) && !ids.includes(b.id)) ids.push(b.id); });
+      const col = k => {
+        const cur = BW.sys.inv.potSlot(k), shown = BW.sys.inv.potShown(k);
+        // 이 칸 종류(HP/MP) 포션을 위에, 그 안에서는 회복량이 큰 순서
+        const sorted = ids.slice().sort((x, y) => { const a = item(x).effect, c = item(y).effect; return ((a[k] ? 0 : 1) - (c[k] ? 0 : 1)) || ((c[k] || c.hp || c.mp || 0) - (a[k] || a.hp || a.mp || 0)); });
+        const rows = sorted.map(id => {
+          const it = item(id), e = it.effect;
+          return `<button class="pp-row${cur === id ? ' on' : ''}" data-a="pick" data-k="${k}" data-id="${id}">${ui.icon(id)}<span><b>${esc(it.name)}</b><small>${e.hp ? `HP +${U.fmt(e.hp)} ` : ''}${e.mp ? `MP +${U.fmt(e.mp)}` : ''}</small></span><em>×${BW.sys.inv.count(id)}</em></button>`;
+        }).join('') || '<div class="empty">가방에 회복 포션이 없어요 — 마을 상점에서 구매</div>';
+        const fb = (BW.data.balance.potionSlots || {}).fallback === 'strong' ? '강한 것부터' : '약한 것부터';
+        return `<div class="pp-col"><h4><kbd>${potKey(k)}</kbd> ${k === 'hp' ? '1번 칸 (HP)' : '2번 칸 (MP)'}</h4>
+          <div class="pp-now">지금: <b>${shown.id ? esc(item(shown.id).name) : '없음'}</b> ${shown.reg ? '<i class="tag">등록</i>' : `<i class="tag auto">자동 · ${fb}</i>`}</div>
+          <button class="pp-row auto${cur ? '' : ' on'}" data-a="pick" data-k="${k}" data-id=""><span><b>자동 선택</b><small>${k === 'hp' ? 'HP' : 'MP'} 포션 중 ${fb}</small></span></button>${rows}</div>`;
+      };
+      return `<p class="pp-tip">엘릭서처럼 좋은 포션을 칸에 등록하면 그 포션부터 씁니다. 다 떨어지면 자동 선택으로 넘어가요. (가방에서 포션을 눌러도 등록 가능)</p><div class="pp">${col('hp')}${col('mp')}</div>`;
+    },
+    onClick(e) {
+      const b = e.target.closest('[data-a="pick"]'); if (!b) return;
+      BW.sys.inv.setPotSlot(b.dataset.k, b.dataset.id || null); ui.rerender(['potpick']);
     }
   });
   function quickUse(i) {
@@ -364,6 +404,7 @@
       if (a === 'openshop') { ui.close('npc'); ui.open('shop'); }
       if (a === 'openpet') { ui.close('npc'); ui.open('petshop'); }
       if (a === 'openraid') { ui.close('npc'); ui.open('raid'); }
+      if (a === 'letter') { ui.close('npc'); const na = BW.sys.char.nextAdv(); const q = na && BW.sys.quest.resolve(BW.data.quests.find(x => x.id === na.reqQuest)); if (q && ui.letter) ui.letter.open(q, true); }
       if (a === 'advance') {
         if (BW.sys.char.advance()) {
           const D = BW.data.dialogs.advance;
@@ -398,7 +439,17 @@
         const q = BW.sys.quest.current(), blk = BW.sys.char.advBlock(), na = BW.sys.char.nextAdv();
         if (q && q.type === 'talk' && q.npc === def.id) text = D.advance.call || D.advance.maxed;          // 전직의 부름
         else if (blk === '') { text = na && na.reqQuest ? (D.advance.readyTrial || D.advance.ready) : D.advance.ready; buttons = [['advance', '전직한다!', true], ['close', '나중에']]; }
-        else if (blk === 'quest') text = BW.sys.quest.isDone('Q21') ? D.advance.needQuest : D.advance.needTrial;
+        else if (blk === 'quest') {
+          // DIR-019: 시련을 깼으면 '무엇을 · 얼마나' 남았는지 그대로 알려 주고, 서신을 다시 읽을 수 있게
+          const tq = BW.data.quests.find(x => x.type === 'trial'), passed = tq && st.flags[tq.flag || 'trial2'];
+          const jq = na && BW.sys.quest.resolve(BW.data.quests.find(x => x.id === na.reqQuest));
+          if (passed && jq) {
+            const cur = BW.sys.quest.current(), onIt = cur && cur.id === jq.id;
+            text = (D.advance.needQuest || '').replace(/\{qtitle\}/g, jq.title).replace(/\{qdesc\}/g, jq.desc)
+              .replace(/\{qprog\}/g, onIt ? (BW.sys.quest.progressText(cur) || '진행 중') : '서신을 열면 시작');
+            buttons = [['close', '확인', true]].concat(jq.letter ? [['letter', '✉ 서신 다시 읽기']] : []);
+          } else text = D.advance.needTrialLv || D.advance.needTrial;
+        }
         else if (blk === 'lv') text = st.adv >= 1 ? (D.advance.needLv3 || D.advance.maxed) : D.advance.notYet;
         else text = D.advance.maxed;
         ui.open('npc', { def, text: fill(text), buttons });

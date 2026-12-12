@@ -130,6 +130,7 @@
       if (act === 'qfold' || act === 'mapsum') { ui.hudFold && ui.hudFold(act); return; }
       if (act === 'guide') { guide.toggle(); return; }
       if (act === 'menu') { ui.toggle('menu'); return; }
+      if (act === 'potpick') { ui.toggle('potpick'); return; }      // DIR-019: 물약 칸 누르면 등록 창
     });
   }
 
@@ -212,10 +213,12 @@
           <div class="ico2" style="--c:${color}">${ui.skillIcon(s.id, s.name.slice(0, 2))}</div><div class="cd"></div>
           <kbd>${esc(BW.sys.input.keyName(slot))}</kbd>${s.mp ? `<small class="mpc">${s.mp}</small>` : ''}${off ? '<i class="lock">🔒</i>' : ''}</div>`;
       }).join('');
+      // 물약 칸 2개 (DIR-019): 등록한 포션(금테) 또는 자동 선택될 포션을 보여 주고, 누르면 등록 창
       ['hp', 'mp'].forEach(kind => {
         const act = kind === 'hp' ? 'hpPotion' : 'mpPotion';
-        const n = st.bag.reduce((a, b) => { const it = b && BW.data.items.list[b.id]; return a + (it && it.type === 'use' && it.effect[kind] ? b.n : 0); }, 0);
-        html += `<div class="sk pot ${kind}${n ? '' : ' off'}" title="${kind.toUpperCase()} 포션"><div class="ico2">${icon(kind === 'hp' ? 'pot_hp_s' : 'pot_mp_s')}</div><kbd>${esc(BW.sys.input.keyName(act))}</kbd><small class="cnt">${n}</small></div>`;
+        const p = BW.sys.inv.potShown(kind), n = p.n;
+        const tip = p.reg ? `${BW.data.items.list[p.id].name} 등록됨` : `${kind.toUpperCase()} 포션 자동 선택`;
+        html += `<div class="sk pot ${kind}${n ? '' : ' off'}${p.reg ? ' reg' : ''}" data-act="potpick" title="${esc(tip)} — 눌러서 물약 칸 등록"><div class="ico2">${icon(p.id || (kind === 'hp' ? 'pot_hp_s' : 'pot_mp_s'))}</div><kbd>${esc(BW.sys.input.keyName(act))}</kbd><small class="cnt">${n}</small></div>`;
       });
       $('#h-skills').innerHTML = html;
       ui.touch && ui.touch.icons && ui.touch.icons();   // 휴대폰 스킬 버튼에도 같은 아이콘
@@ -336,6 +339,7 @@
   let zTop = 10;
   ui.registerWindow = (name, def) => { wins[name] = { def, el: null }; };
   ui.isOpen = name => stack.includes(name);
+  ui.anyOpen = () => stack.length > 0;      // 열린 창이 하나라도 있나 (서신은 창이 다 닫힌 뒤 날아온다)
   ui.winArg = name => wins[name] ? wins[name].arg : null;   // 창을 열 때 넘긴 값 (복귀 보상 등)
   ui.open = (name, arg) => {
     const w = wins[name]; if (!w) return;
@@ -418,11 +422,13 @@
       const t = BW.state.adv;
       const lines = t >= 2 ? ['K 스킬창에서 2차 스킬을 배우고, 원하는 키에 배치하세요', '2차 스킬은 내 위·아래 층까지 공격합니다']
         : ['K 스킬창에서 새 스킬(D)과 패시브를 배우세요', '스킬 포인트가 레벨당 3씩 오릅니다'];
-      ui.banner(`${t}차 전직 완료!`, `이제 당신은 '${name}' 입니다`, 'advance', lines);
-      hud.full();
+      const show = () => { ui.banner(`${t}차 전직 완료!`, `이제 당신은 '${name}' 입니다`, 'advance', lines); hud.full(); };
+      // 2차부터는 전체 화면 전직 의식을 먼저 보여 준다 (ui/advletter.js) — DIR-019
+      if (t >= 2 && ui.ceremony) ui.ceremony(t, name, show); else show();
     });
-    // 전용 퀘스트 도착 (DIR-017) — '퀘스트가 날아온다'
+    // 전용 퀘스트 도착 (DIR-017) — '퀘스트가 날아온다'. letter가 있으면 전직관의 서신이 날아온다 (DIR-019)
     BW.bus.on('questArrive', q => {
+      if (q.letter && ui.letter) { ui.letter.arrive(q); return; }
       ui.sfx('rare');
       ui.banner('📜 전용 퀘스트 도착!', `${q.id} · ${q.title}`, 'quest', [q.desc]);
     });
@@ -431,7 +437,7 @@
       if (act === 'guide') { guide.toggle(); return; }
       if (!BW.world) return;
       if (act === 'mapsum') { ui.hudFold && ui.hudFold('mapsum'); return; }      // 8 = 맵 요약 접기/펴기
-      if (act === 'talk') { if (ui.isOpen('npc')) ui.npcNext && ui.npcNext(); return; }   // Tab = NPC 대화 진행
+      if (act === 'talk') { if (ui.isOpen('letter')) { ui.letter.accept(); return; } if (ui.isOpen('npc')) ui.npcNext && ui.npcNext(); return; }   // Tab = NPC 대화 진행 · 서신 닫기
       if (act === 'close') {
         if (stack.length) ui.close(stack[stack.length - 1]);
         else ui.open('menu');

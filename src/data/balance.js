@@ -16,6 +16,11 @@ BW.data.balance = {
 //   2026-12-12 (DIR-017 · DIR-018 명칭 정정): 2차 전직(Lv 60 · 시련의 보스 첫 처치 + 직업별 전용 퀘스트) 오픈
   "maxAdvTier": 2,
   "advTiers": [1, 2],
+// 1·2번 물약 칸 (DIR-019): 가방에서 포션을 '등록'하면 그 포션부터 사용. 등록 안 했거나 다 떨어지면 fallback 규칙으로 자동 선택
+//   fallback: "weak" = 회복량이 가장 작은 것부터(아껴 쓰기) · "strong" = 가장 큰 것부터
+  "potionSlots": { "fallback": "weak" },
+// 2차 이상 전직 연출(전체 화면 의식) 길이(초) — 화면을 누르면 바로 넘어간다 (DIR-019)
+  "advCeremony": { "sec": 4.6 },
 // 스킬 단축키 칸 (기본공격 attack 제외) — 스킬창에서 어떤 스킬을 어느 칸(키)에 둘지 직접 고른다 (PC 키 · 휴대폰 버튼 공통)
   "skillSlots": ["skill1", "skill2", "skill3", "skill4", "skill5", "skill6"],
   "statPerLevel": 5,

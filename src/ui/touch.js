@@ -97,6 +97,15 @@
         const extra = /skill[4-6]/.test(el.dataset.t);
         el.style.display = (!s && extra) || (s && extra && BW.state.adv < s.tier) ? 'none' : '';
       });
+      // 물약 버튼 (DIR-019): 1·2번 칸에 등록한(또는 자동 선택될) 포션 그림 + 남은 개수
+      document.querySelectorAll('#touch .tb.hp, #touch .tb.mp').forEach(el => {
+        const kind = el.classList.contains('hp') ? 'hp' : 'mp', p = BW.sys.inv.potShown(kind);
+        const key = (p.id || '-') + '|' + p.n + '|' + (p.reg ? 1 : 0);
+        if (el.dataset.ico === key) return;
+        el.dataset.ico = key;
+        el.innerHTML = p.id ? `<span class="tb-ico">${ui.icon(p.id)}</span><small class="tb-n">${p.n}</small>` : kind.toUpperCase();
+        el.classList.toggle('reg', !!p.reg); el.classList.toggle('off', !p.n);
+      });
     },
     toggle() { localStorage.setItem(PREF, enabled() ? '0' : '1'); ui.touch.refresh(); },
     // 버튼 투명도: 메뉴(Esc)에서 고름, 기기마다 따로 저장

@@ -92,14 +92,47 @@
     return true;
   }
 
-  // 1/2 단축키: 가방에서 해당 종류 포션 중 '가장 약한 것'부터 사용
-  function quickPotion(kind) {
-    const bag = S().bag;
-    let best = -1, bestV = Infinity;
-    bag.forEach((b, i) => {
-      if (!b) return; const it = item(b.id);
-      if (it.type === 'use' && it.effect[kind] && it.effect[kind] < bestV) { best = i; bestV = it.effect[kind]; }
+  // ---- 1·2번 물약 칸 (DIR-019) ----
+  // st.potSlots = { hp: 아이템ID, mp: 아이템ID } — kind 'hp' = 1번 칸(hpPotion 키), 'mp' = 2번 칸(mpPotion 키)
+  // 회복 포션(HP·MP 회복 효과가 있는 '사용' 아이템)이면 어느 칸에나 등록 가능 (예: 1번 칸에 엘릭서)
+  const isPotion = id => { const it = id && item(id); return !!(it && it.type === 'use' && it.effect && (it.effect.hp || it.effect.mp)); };
+  const potSlot = kind => (S().potSlots || {})[kind] || null;
+  function setPotSlot(kind, id) {
+    const st = S(); st.potSlots = st.potSlots || {};
+    if (!id || !isPotion(id)) delete st.potSlots[kind];
+    else st.potSlots[kind] = id;
+    const key = BW.sys.input ? BW.sys.input.keyName(kind === 'hp' ? 'hpPotion' : 'mpPotion') : (kind === 'hp' ? '1' : '2');
+    BW.bus.emit('toast', id ? `${item(id).name} → ${key} 물약 칸에 등록` : `${key} 물약 칸 등록 해제 (자동 선택)`, 'ok');
+    BW.bus.emit('bag'); BW.sys.save.persist();
+    return true;
+  }
+  // 등록이 없거나 다 떨어졌을 때: 그 칸 종류(hp/mp) 포션 중 balance.potionSlots.fallback 규칙으로 하나
+  function autoPick(kind) {
+    const strong = ((BW.data.balance.potionSlots || {}).fallback === 'strong');
+    let best = -1, bestV = strong ? -Infinity : Infinity;
+    S().bag.forEach((b, i) => {
+      if (!b) return; const it = item(b.id), v = it.type === 'use' && it.effect[kind];
+      if (v && (strong ? v > bestV : v < bestV)) { best = i; bestV = v; }
     });
+    return best;
+  }
+  // 칸에 지금 쓰일 포션 { id, n, reg } (HUD · 휴대폰 버튼 표시용)
+  function potShown(kind) {
+    const reg = potSlot(kind);
+    if (reg && count(reg) > 0) return { id: reg, n: count(reg), reg: true };
+    const i = autoPick(kind), bag = S().bag;
+    const total = bag.reduce((a, b) => { const it = b && item(b.id); return a + (it && it.type === 'use' && it.effect[kind] ? b.n : 0); }, 0);
+    return { id: i >= 0 ? bag[i].id : null, n: total, reg: false, missing: reg || null };
+  }
+  // 1/2 단축키: 등록한 포션 우선 → 없으면 자동 선택
+  function quickPotion(kind) {
+    const bag = S().bag, reg = potSlot(kind);
+    if (reg) {
+      const i = bag.findIndex(b => b && b.id === reg);
+      if (i >= 0) return use(i);
+      if (!S().flags.potEmptyWarned || S().flags.potEmptyWarned !== reg) { S().flags.potEmptyWarned = reg; BW.bus.emit('toast', `등록한 ${item(reg).name}이(가) 다 떨어져 다른 포션을 사용합니다`, 'warn'); }
+    }
+    const best = autoPick(kind);
     if (best < 0) { BW.bus.emit('toast', kind === 'hp' ? 'HP 포션이 없습니다 — 마을 상점에서 구매' : 'MP 포션이 없습니다 — 마을 상점에서 구매', 'warn'); return false; }
     return use(best);
   }
@@ -138,5 +171,5 @@
     return g;
   }
 
-  BW.sys.inv = { add, count, freeSlots, removeAt, equip, equipBlock, unequip, use, quickPotion, sellPrice, buy, sell, sellAllEtc, item };
+  BW.sys.inv = { add, count, freeSlots, removeAt, equip, equipBlock, unequip, use, quickPotion, isPotion, potSlot, setPotSlot, potShown, sellPrice, buy, sell, sellAllEtc, item };
 })();

@@ -139,7 +139,7 @@
     const maxT = B.maxAdvTier || 1;
     const kpi = [['레벨 상한', `${B.levelCap}`, '실험 빌드 · 최종 목표 120'], ['사냥터', `${fields().length}`, `+ 마을 1 · Lv ${Math.min(...fields().map(f => D.maps[f].lv[0]))}~${Math.max(...fields().map(f => D.maps[f].lv[1]))}`],
       ['몬스터', `${Object.keys(D.monsters).length}`, `보스 ${Object.values(D.monsters).filter(m => m.boss).length}`], ['장비', `${nEq}`, `아이템 전체 ${Object.keys(D.items.list).length}`],
-      ['스킬', `${nSk}`, `직업 ${JOBS.length} × ${nSk / JOBS.length}`], ['전직', `${maxT}차까지`, '10 / 30 / 60 / 100 계획'], ['퀘스트', `${D.quests.length}`, '튜토리얼 ~ 광산'], ['사운드', `${Object.keys(D.audio.sfx).length}`, `BGM ${Object.keys(D.audio.bgm).length}곡`],
+      ['스킬', `${nSk}`, `직업 ${JOBS.length} × ${nSk / JOBS.length}`], ['전직', `${maxT}차까지`, D.jobs.warrior.adv.map(a => `${a.tier}차 Lv ${a.lv}`).join(' · ')], ['퀘스트', `${D.quests.length}`, `튜토리얼 ~ ${D.quests[D.quests.length - 1].title} (Lv ${B.levelCap})`], ['사운드', `${Object.keys(D.audio.sfx).length}`, `BGM ${Object.keys(D.audio.bgm).length}곡`],
       ['보스 원정', `${Object.keys(D.bosses.list).length}`, `난이도 ${Object.keys(D.bosses.difficulties).length}단계 · 하루 ${D.bosses.dailyEntries}회`], ['펫', `${D.pets.list.length}`, `등급 ${Object.keys(D.pets.grades).length} · 천장 ${D.pets.summon.pity}회`]]
       .map(([k, v, s]) => `<div class="dv-card kpi"><small>${k}</small><b>${v}</b><em>${esc(s)}</em></div>`).join('');
     // 로드맵: 1~120 위에 사냥터 구간 · 전직 · 상한
@@ -342,7 +342,9 @@
     }).join('');
     const gradeRows = Object.entries(G).map(([k, g]) => `<tr><td class="l"><b style="color:${g.color}">${esc(g.name)}</b></td><td class="num">${g.rate}%</td><td class="num">${P.summon.pityRates[k] != null ? P.summon.pityRates[k] + '%' : '-'}</td><td class="num">${P.list.filter(p => p.grade === k).length}종</td><td class="num">${g.pickupRange}px</td><td class="l">${P.fuse.steps[k] ? `3마리 → ${esc(G[P.fuse.steps[k].to].name)} · 성공 ${P.fuse.steps[k].rate}% · ${U.fmt(P.fuse.steps[k].cost)} 스틸` : '-'}</td></tr>`).join('');
     const legUp = ['legendary', 'mystic', 'ancient'].reduce((a, k) => a + G[k].rate, 0);
-    const perkRows = S.perks.map(p => `<tr><td class="l"><b>${esc(p.name)}</b><br><small class="muted">${esc(p.desc)}</small></td><td class="l"><code class="code">${esc(p.code)}</code></td></tr>`).join('');
+    const perkRows = S.perks.map(p => `<tr><td class="l"><b>${esc(p.name)}</b><br><small class="muted">${esc(p.desc)}</small></td><td class="l"><code class="code">${esc(p.code)}</code></td></tr>`).join('')
+      // 게임 데이터에는 있는데 잠금 파일(secrets.js)에는 아직 없는 특전 — 운영자 마스터 비밀번호로 다시 잠가야 원문이 보인다 (DIR-019)
+      + D.perks.list.filter(p => p.codeSha && !S.perks.some(x => x.id === p.id || x.name === p.name)).map(p => `<tr class="pend"><td class="l"><b>${esc(p.name)}</b>${p.dev ? ' <span class="tg">개발자</span>' : ''}<br><small class="muted">${esc(p.desc)}</small></td><td class="l"><span class="muted">🔒 잠금 파일에 아직 없음 — 운영자 보관 (tools/seal.py로 다시 잠그면 표시)</span></td></tr>`).join('');
     return `<h2>개발자 특전 비밀번호 <small>게임 우상단 '특전' → 입력 · 게임 파일에는 지문(SHA-256)만 있고 원문은 이 페이지(잠금)에만</small></h2>
       <div class="dv-card"><table class="dv-t"><thead><tr><th class="l">특전</th><th class="l">비밀번호</th></tr></thead><tbody>${perkRows}
         <tr><td class="l"><b>오늘의 특전</b><br><small class="muted">${esc(D.perks.daily.prompt)}</small></td><td class="l"><code class="code">${esc(BW.sys.perks.today())}</code> <small class="muted">(오늘 날짜 · 매일 바뀜)</small></td></tr></tbody></table></div>
@@ -490,14 +492,24 @@
 
   // skills.js 파일 내용 만들기 (원본과 같은 모양: 한 줄 = 스킬 하나, 주석은 줄 맨 앞) — 미결 합본
   const SKILLS_HEADER = `// =============================================================
-// skills.js — 직업별 스킬 (기본공격 · 액티브 · 버프 · 1차 액티브 · 1차 패시브 · 1차 이동기)
-// slot: 어떤 키로 쓰는지 (attack=Z, skill1=A, skill2=W, skill3=D, 패시브·이동기는 null)
+// skills.js — 직업별 스킬 (기본공격 · 액티브 · 버프 · 1차 액티브 · 1차 패시브)
+// slot: 어떤 키로 쓰는지 (attack=Z, skill1=A, skill2=S, skill3=D, 패시브는 null)
 // form: melee(앞쪽 근접) / projectile(투사체) / dash(돌진 후 타격) / area(범위)
 // dmg: 데미지 배율 (1.0 = 100%), dmgPerLv: 스킬 레벨 1당 증가
 // hits: 타격 횟수, targets: 최대 대상 수, pierce: 투사체 관통 수
-// tier: 0 = 초보자, 1 = 1차 전직 후 배울 수 있음
+// tier: 0 = 초보자, 1 = 1차 전직 후, 2 = 2차 전직(Lv 60) 후 배울 수 있음
+// type "move" = 이동기 (1차 전직 시 자동 습득, SP 불필요): move.air = double(2단 점프, airPow=점프력 배율) / blinkUp(위로 순간이동 up px)
+//   move.dash = dash(돌진) / blink(순간이동), dist = 이동 거리 px
 // buff/passive 효과 키: defPct atkPct critAdd speedPct jumpPct manaGuard hpPct mpPct defFlat
-// move(이동기): air = double(2단 점프)/blinkUp(위로 순간이동) · dash = dash(돌진)/blink(순간이동) · dist·up = 거리(px)
+// maxLv (스킬 상한, 2026-12-11 운영자 지시 T44): 다음 전직 전까지 받는 스킬 포인트(SP)를 하나도 남김없이 쓸 수 있게 맞춘다
+//   SP 예산 = 전직 전 Lv 2~10 × spPerLevel(1) = 9 + 1차 전직 후 Lv 11~levelCap(60) × spPerLevelAdvanced(3) = 150 → 합계 159
+//   직업마다 상한 합계 160 = 초보 액티브 40 + 버프 20 + 1차 액티브 60 + 1차 패시브 40 (≥ 159 → 남는 SP 0)
+//   위력은 레벨마다 같은 양(dmgPerLv · buffPerLv · passivePerLv)씩 직선으로 오른다
+//   ※ 다음 전직(3차 Lv 100)을 열거나 levelCap을 바꾸면 이 예산을 다시 계산할 것
+// 2차 전직 스킬 (2026-12-12 DIR-017 · DIR-018에서 '3차' → '2차'로 명칭 정정 · tier 2 · Lv 60 시련 보스 → 전용 퀘스트 → 2차 전직)
+//   SP 예산: Lv 61~100 × 3 = 120 → 직업마다 2차 스킬 상한 합계 120 (액티브 40 + 액티브 40 + 패시브 40) → 남는 SP 0
+//   form "pillar" = 세로 범위 공격: 가로 range(around면 양옆) × 위로 vUp · 아래로 vDown px → 내 위층 · 아래층 몬스터까지 맞는다 (층 간격 220px)
+//   fx: 2차 전용 연출 이름 (scenes/world_t3.js) · slot: 처음 배치될 칸 (스킬창에서 바꿀 수 있음)
 // (개발자 페이지 dev.html 스킬 편집기에서 내보낸 파일 · 직업별 미결 리버전 합본)
 // =============================================================
 `;

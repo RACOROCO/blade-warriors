@@ -4,7 +4,7 @@
 // form: melee(앞쪽 근접) / projectile(투사체) / dash(돌진 후 타격) / area(범위)
 // dmg: 데미지 배율 (1.0 = 100%), dmgPerLv: 스킬 레벨 1당 증가
 // hits: 타격 횟수, targets: 최대 대상 수, pierce: 투사체 관통 수
-// tier: 0 = 초보자, 1 = 1차 전직 후 배울 수 있음
+// tier: 0 = 초보자, 1 = 1차 전직 후, 2 = 2차 전직(Lv 60) 후 배울 수 있음
 // type "move" = 이동기 (1차 전직 시 자동 습득, SP 불필요): move.air = double(2단 점프, airPow=점프력 배율) / blinkUp(위로 순간이동 up px)
 //   move.dash = dash(돌진) / blink(순간이동), dist = 이동 거리 px
 // buff/passive 효과 키: defPct atkPct critAdd speedPct jumpPct manaGuard hpPct mpPct defFlat
@@ -12,7 +12,7 @@
 //   SP 예산 = 전직 전 Lv 2~10 × spPerLevel(1) = 9 + 1차 전직 후 Lv 11~levelCap(60) × spPerLevelAdvanced(3) = 150 → 합계 159
 //   직업마다 상한 합계 160 = 초보 액티브 40 + 버프 20 + 1차 액티브 60 + 1차 패시브 40 (≥ 159 → 남는 SP 0)
 //   위력은 레벨마다 같은 양(dmgPerLv · buffPerLv · passivePerLv)씩 직선으로 오른다
-//   ※ 3차 전직을 열거나 levelCap을 바꾸면 이 예산을 다시 계산할 것
+//   ※ 다음 전직(3차 Lv 100)을 열거나 levelCap을 바꾸면 이 예산을 다시 계산할 것
 // 2차 전직 스킬 (2026-12-12 DIR-017 · DIR-018에서 '3차' → '2차'로 명칭 정정 · tier 2 · Lv 60 시련 보스 → 전용 퀘스트 → 2차 전직)
 //   SP 예산: Lv 61~100 × 3 = 120 → 직업마다 2차 스킬 상한 합계 120 (액티브 40 + 액티브 40 + 패시브 40) → 남는 SP 0
 //   form "pillar" = 세로 범위 공격: 가로 range(around면 양옆) × 위로 vUp · 아래로 vDown px → 내 위층 · 아래층 몬스터까지 맞는다 (층 간격 220px)
