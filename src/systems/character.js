@@ -211,7 +211,12 @@
     }));
     jobSkills().forEach(s => { if (s.unlockLv === lv && s.tier <= S().adv && s.maxLv > 0) out.push(`새 스킬: ${s.name}`); });
     const na = nextAdv();
-    if (na && na.lv === lv && na.tier <= (B().maxAdvTier || 1)) out.push(na.reqQuest ? `${na.tier}차 전직 도전 가능! 마을 원정대장에게서 '심연의 시련'을 받으세요` : `${na.tier}차 전직 가능! 마을 전직관 카엘을 찾아가세요`);
+    if (na && na.lv === lv && na.tier <= (B().maxAdvTier || 1)) {
+      // 시련 이름은 퀘스트 데이터에서: reqQuest 바로 앞의 trial 퀘스트 (2차 = 심연의 시련, 3차 = 성운의 시련)
+      const QL = BW.data.quests, qi = QL.findIndex(q => q.id === na.reqQuest);
+      const trial = qi > 0 ? QL.slice(0, qi).reverse().find(q => q.type === 'trial') : null;
+      out.push(na.reqQuest ? `${na.tier}차 전직 도전 가능! 마을 원정대장에게서 '${trial ? trial.title : '시련'}'을 받으세요` : `${na.tier}차 전직 가능! 마을 전직관 카엘을 찾아가세요`);
+    }
     return out;
   }
 

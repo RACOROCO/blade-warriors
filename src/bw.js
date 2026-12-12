@@ -6,7 +6,7 @@
 // 나중에 Vite로 옮길 때는 BW.xxx 를 import/export 로 바꾸기만 하면 된다.
 // =============================================================
 window.BW = {
-  VERSION: '0.2.15-exp',   // 실험 빌드 버전 (CHANGELOG.md와 맞출 것)
+  VERSION: '0.2.16-exp',   // 실험 빌드 버전 (CHANGELOG.md와 맞출 것)
   data: {},               // src/data/*.js  — 밸런스 숫자 (코드 수정 없이 튜닝)
   sys: {},                // src/systems/*.js — 저장, 입력, 스탯 계산, 인벤토리
   ui: {},                 // src/ui/*.js — HTML 화면(HUD, 창, 터치 버튼)

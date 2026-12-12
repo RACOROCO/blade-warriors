@@ -237,6 +237,10 @@ body.touch-on .explog { right: auto; left: 50%; transform: translateX(-50%); bot
 .kb-slot .ico2.sm:empty { background: rgba(255, 255, 255, .06); }
 .sk-slot { margin-left: 6px; background: #0b2238; color: #e8fbff; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; padding: 1px 2px; max-width: 120px; }
 .skw h4.t2 { color: #4dffd8; }
+.skw h4.t3 { color: #b89cff; text-shadow: 0 0 8px rgba(140, 110, 255, .55); }
+.tag.f-channel { background: rgba(90, 200, 255, .18); color: #9fe4ff; }
+.tag.f-install { background: rgba(120, 255, 170, .16); color: #a8ffc8; }
+.tag.f-hyper { background: linear-gradient(90deg, rgba(255, 90, 200, .35), rgba(140, 110, 255, .35)); color: #fff; font-weight: 800; }
 .sk-i > div { display: flex; gap: 6px; align-items: center; }
 .sk-i b { font-size: 14px; } .sk-i p { margin: 3px 0; font-size: 12.5px; color: var(--ice); }
 .sk-i small { font-size: 11.5px; color: var(--dim); } .sk-i em { color: var(--warn); font-style: normal; }

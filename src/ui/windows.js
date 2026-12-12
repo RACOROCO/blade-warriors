@@ -267,8 +267,14 @@
         const lv = st.skills[s.id] || 0, basic = s.maxLv === 0;
         const locked = st.adv < s.tier || st.lv < s.unlockLv;
         const can = BW.sys.char.canLearn(s);
-        const type = basic ? '기본' : s.type === 'buff' ? '버프' : s.type === 'passive' ? '패시브' : '공격';
-        const info = s.type === 'passive' ? '항상 적용' : s.type === 'buff' ? `MP ${s.mp} · ${s.duration}초 지속` : `MP ${s.mp || 0} · 쿨 ${s.cd}s · ${Math.round(BW.sys.char.skillDamage(s) * 100)}%${s.hits > 1 ? ' ×' + s.hits : ''}`;
+        // 3차 스킬(DIR-021)은 형태(form)로 이름표를 붙인다: 키다운 · 설치 · 하이퍼
+        const FORM = { channel: '키다운', install: '설치', hyper: '하이퍼' };
+        const type = basic ? '기본' : FORM[s.form] || (s.type === 'buff' ? '버프' : s.type === 'passive' ? '패시브' : '공격');
+        const pct = () => `${Math.round(BW.sys.char.skillDamage(s) * 100)}%${s.hits > 1 ? ' ×' + s.hits : ''}`;
+        const info = s.type === 'passive' ? '항상 적용' : s.type === 'buff' ? `MP ${s.mp} · ${s.duration}초 지속`
+          : s.form === 'channel' ? `누르는 동안 ${s.tick}초마다 · 최대 ${s.maxSec}초 · 틱당 MP ${s.mpTick} · 쿨 ${s.cd}s · ${pct()}`
+          : s.form === 'install' ? `MP ${s.mp} · ${s.dur}초 설치 · ${s.every}초마다 · 쿨 ${s.cd}s · ${pct()}`
+          : `MP ${s.mp || 0} · 쿨 ${s.cd}s · ${pct()}`;
         const lock = st.adv < s.tier ? `${s.tier}차 전직 후` : st.lv < s.unlockLv ? `Lv ${s.unlockLv}부터` : '';
         // 키 배치 (DIR-017): 공격·버프 스킬은 6칸 중 원하는 칸(키)에 놓는다 · 기본 공격(Z)은 고정
         const cur = BW.sys.char.slotOf(s.id);
@@ -276,12 +282,18 @@
           : `<select class="sk-slot" data-a="slot" data-id="${s.id}" title="이 스킬을 쓸 키">${['<option value="">키 없음</option>'].concat(SLOTS().map((k, i) => `<option value="${k}"${cur === k ? ' selected' : ''}>칸${i + 1} · ${esc(BW.sys.input.keyName(k) || '—')}</option>`)).join('')}</select>`;
         return `<div class="skr${locked ? ' locked' : ''}${lv ? ' has' : ''}">
           <div class="ico2" style="--c:${color}">${ui.skillIcon(s.id, s.name.slice(0, 2))}</div>
-          <div class="sk-i"><div><b>${esc(s.name)}</b><span class="tag t-${s.type}">${type}</span>${slotSel}</div>
+          <div class="sk-i"><div><b>${esc(s.name)}</b><span class="tag t-${s.type}${s.form ? ' f-' + s.form : ''}">${type}</span>${slotSel}</div>
             <p>${esc(s.desc)}</p><small>${basic ? '처음부터 사용 가능' : `Lv ${lv} / ${s.maxLv}`} · ${info}${lock ? ` · <em>${lock}</em>` : ''}</small></div>
           ${basic ? '' : `<div class="sk-btns"><button data-a="learn" data-id="${s.id}" ${can ? '' : 'disabled'}>+</button><button class="x10" data-a="learn" data-n="10" data-id="${s.id}" ${can ? '' : 'disabled'} title="한 번에 10레벨 (남은 포인트·상한까지)">+10</button></div>`}</div>`;
       };
-      const adv = J.adv.find(a => a.tier === 1), adv2 = J.adv.find(a => a.tier === 2);
-      const t2 = list.filter(s => s.tier === 2);
+      const adv = J.adv.find(a => a.tier === 1);
+      // 2차 이상은 전직 단계(jobs.adv)를 돌면서 스킬이 있는 단계마다 칸을 만든다
+      // (예전엔 2차까지만 적어 둬서 3차 스킬이 스킬창에 안 보였다 — 4차가 생겨도 자동으로 붙는다)
+      const NOTE = { 2: '시련 보스 + 전용 퀘스트', 3: '세라핀 시련 + 3차 전용 시험' };
+      const upper = J.adv.filter(a => a.tier >= 2).map(a => {
+        const ts = list.filter(s => s.tier === a.tier); if (!ts.length) return '';
+        return `<h4 class="t${a.tier}">${a.tier}차 전직 · ${esc(a.name)} <small>(Lv ${a.lv}${NOTE[a.tier] ? ' · ' + NOTE[a.tier] : ''})</small></h4>${ts.map(row).join('')}`;
+      }).join('');
       // 스킬 키 배치판: 칸 6개 — 칸의 키를 눌러 바꾸고, 아래 스킬마다 '어느 칸'에 둘지 고른다
       const board = SLOTS().map((k, i) => {
         const s = BW.sys.char.skillBySlot(k), kn = BW.sys.input.keyName(k);
@@ -293,7 +305,7 @@
         <div class="kb-board"><div class="kb-h"><b>스킬 키 배치</b><small>키 칸을 눌러 키 변경 (PC) · 스킬 옆 칸 선택으로 배치 (휴대폰 버튼도 같은 칸)</small><button data-a="slotReset">기본 배치</button></div><div class="kb-row">${board}</div></div>
         <h4>초보자 · ${esc(J.name)}</h4>${list.filter(s => s.tier === 0).map(row).join('')}
         <h4>1차 전직 · ${esc(adv.name)} <small>(Lv ${adv.lv})</small></h4>${list.filter(s => s.tier === 1).map(row).join('')}
-        ${t2.length && adv2 ? `<h4 class="t2">2차 전직 · ${esc(adv2.name)} <small>(Lv ${adv2.lv} · 시련 보스 + 전용 퀘스트)</small></h4>${t2.map(row).join('')}` : ''}
+        ${upper}
       </div>`;
     },
     onChange(e) {
