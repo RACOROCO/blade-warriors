@@ -16,6 +16,10 @@
     ['skill1', 'A', 40, 238, 82, 'sk'],
     ['skill2', 'W', 132, 214, 76, 'sk'],
     ['skill3', 'D', 218, 186, 76, 'sk'],
+    // 스킬 칸 4~6 (DIR-017): 스킬창에서 스킬을 놓은 칸만 보인다
+    ['skill4', 'Q', 300, 176, 70, 'sk'],
+    ['skill5', 'E', 226, 278, 68, 'sk'],
+    ['skill6', 'R', 134, 306, 68, 'sk'],
     ['hpPotion', 'HP', 392, 90, 62, 'hp'],
     ['mpPotion', 'MP', 392, 162, 62, 'mp'],
     // 대시 버튼은 없앰 (2026-12-11 DIR-016): 이동 패드 방향 + 점프 두 번 = 그 방향 이동기 (← → 대시 · ↑ 2단 점프 · ↓ 내리꽂기)
@@ -89,6 +93,9 @@
         const key = s ? s.id : '';
         if (el.dataset.ico !== key) { el.dataset.ico = key; el.innerHTML = s ? `<span class="tb-ico">${ui.skillIcon(s.id, s.name.slice(0, 2))}</span>` : ''; }
         el.classList.toggle('off', off);
+        // 빈 칸 · 아직 전직 전인 스킬 칸(4~6)은 숨겨서 화면을 가리지 않게
+        const extra = /skill[4-6]/.test(el.dataset.t);
+        el.style.display = (!s && extra) || (s && extra && BW.state.adv < s.tier) ? 'none' : '';
       });
     },
     toggle() { localStorage.setItem(PREF, enabled() ? '0' : '1'); ui.touch.refresh(); },

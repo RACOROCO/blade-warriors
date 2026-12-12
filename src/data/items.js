@@ -14,7 +14,7 @@ BW.data.items = {
   "currency": { "name": "스틸", "en": "STEEL", "icon": "◆", "premium": "크리스탈", "premiumNote": "외형 전용 유료 화폐 자리 (v0.5 이후)" },
 // 장비 레벨대별 색 (아이콘 테두리·몸체 색) — [이 레벨부터, 색, 이름]. admin = 관리자 특전 전용
   "bossColor": "#7af7ff",
-  "tierColors": [ [1, "#b08a5a", "초급"], [10, "#c8d4e0", "숙련"], [20, "#e8875a", "협곡"], [30, "#7fd0ff", "서리"], [40, "#a88aff", "망령"], [50, "#ff5a3a", "화염"], [60, "#ffe14d", "천공"] ],
+  "tierColors": [ [1, "#b08a5a", "초급"], [10, "#c8d4e0", "숙련"], [20, "#e8875a", "협곡"], [30, "#7fd0ff", "서리"], [40, "#a88aff", "망령"], [50, "#ff5a3a", "화염"], [60, "#ffe14d", "천공"], [70, "#4dffd8", "심연"], [85, "#d24dff", "공허"] ],
   "adminColor": "#ff7ad9",
   "slots": {
     "weapon": "무기", "hat": "모자", "top": "상의", "bottom": "하의",
@@ -183,6 +183,37 @@ BW.data.items = {
     "storm_feather": { "name": "폭풍 깃털", "type": "etc", "sell": 112, "desc": "폭풍 박쥐의 전리품" },
     "temple_banner": { "name": "신전의 휘장", "type": "etc", "sell": 116, "desc": "신전 수호 기사의 전리품" },
     "colossus_heart": { "name": "거신의 심장", "type": "etc", "sell": 720, "desc": "신전의 거신의 전리품" },
+// ---- 2026-12-12 (DIR-017) 심연 세계 Lv 60~100: 무기 Lv 70 · 85 / 방어구 Lv 70 · 85 / 전리품 ----
+    "warrior_wpn70": {"name": "심연 수정 대검", "type": "equip", "slot": "weapon", "job": "warrior", "lv": 70, "stats": {"atk": 190, "str": 16, "bossDmgPct": 18}, "price": 60000, "grade": "normal"},
+    "mage_wpn70": {"name": "심연 수정 스태프", "type": "equip", "slot": "weapon", "job": "mage", "lv": 70, "stats": {"atk": 190, "int": 16, "bossDmgPct": 18}, "price": 60000, "grade": "normal"},
+    "archer_wpn70": {"name": "심연 수정 장궁", "type": "equip", "slot": "weapon", "job": "archer", "lv": 70, "stats": {"atk": 190, "dex": 16, "bossDmgPct": 18}, "price": 60000, "grade": "normal"},
+    "pirate_wpn70": {"name": "심연 수정 너클", "type": "equip", "slot": "weapon", "job": "pirate", "lv": 70, "stats": {"atk": 190, "str": 16, "bossDmgPct": 18}, "price": 60000, "grade": "normal"},
+    "thief_wpn70": {"name": "심연 수정 표창", "type": "equip", "slot": "weapon", "job": "thief", "lv": 70, "stats": {"atk": 190, "luk": 16, "bossDmgPct": 18}, "price": 60000, "grade": "normal"},
+    "warrior_wpn85": {"name": "공허의 왕검", "type": "equip", "slot": "weapon", "job": "warrior", "lv": 85, "stats": {"atk": 250, "str": 22, "bossDmgPct": 22}, "price": 110000, "grade": "normal"},
+    "mage_wpn85": {"name": "공허의 왕홀", "type": "equip", "slot": "weapon", "job": "mage", "lv": 85, "stats": {"atk": 250, "int": 22, "bossDmgPct": 22}, "price": 110000, "grade": "normal"},
+    "archer_wpn85": {"name": "공허의 왕궁", "type": "equip", "slot": "weapon", "job": "archer", "lv": 85, "stats": {"atk": 250, "dex": 22, "bossDmgPct": 22}, "price": 110000, "grade": "normal"},
+    "pirate_wpn85": {"name": "공허의 왕권", "type": "equip", "slot": "weapon", "job": "pirate", "lv": 85, "stats": {"atk": 250, "str": 22, "bossDmgPct": 22}, "price": 110000, "grade": "normal"},
+    "thief_wpn85": {"name": "공허의 왕표", "type": "equip", "slot": "weapon", "job": "thief", "lv": 85, "stats": {"atk": 250, "luk": 22, "bossDmgPct": 22}, "price": 110000, "grade": "normal"},
+    "hat70": {"name": "심연 투구", "type": "equip", "slot": "hat", "job": "all", "lv": 70, "stats": {"def": 92, "hp": 320, "ignoreDefPct": 12}, "price": 30000, "grade": "normal"},
+    "top70": {"name": "심연 갑옷", "type": "equip", "slot": "top", "job": "all", "lv": 70, "stats": {"def": 124, "hp": 260}, "price": 30000, "grade": "normal"},
+    "bottom70": {"name": "심연 각반", "type": "equip", "slot": "bottom", "job": "all", "lv": 70, "stats": {"def": 92, "hp": 180}, "price": 30000, "grade": "normal"},
+    "gloves70": {"name": "심연 건틀릿", "type": "equip", "slot": "gloves", "job": "all", "lv": 70, "stats": {"atk": 40, "def": 28, "critDmgPct": 18}, "price": 30000, "grade": "normal"},
+    "shoes70": {"name": "심연 부츠", "type": "equip", "slot": "shoes", "job": "all", "lv": 70, "stats": {"def": 40, "speed": 15}, "price": 30000, "grade": "normal"},
+    "hat85": {"name": "공허 투구", "type": "equip", "slot": "hat", "job": "all", "lv": 85, "stats": {"def": 124, "hp": 440, "ignoreDefPct": 15}, "price": 52000, "grade": "normal"},
+    "top85": {"name": "공허 갑옷", "type": "equip", "slot": "top", "job": "all", "lv": 85, "stats": {"def": 166, "hp": 360}, "price": 52000, "grade": "normal"},
+    "bottom85": {"name": "공허 각반", "type": "equip", "slot": "bottom", "job": "all", "lv": 85, "stats": {"def": 124, "hp": 250}, "price": 52000, "grade": "normal"},
+    "gloves85": {"name": "공허 건틀릿", "type": "equip", "slot": "gloves", "job": "all", "lv": 85, "stats": {"atk": 54, "def": 36, "critDmgPct": 22}, "price": 52000, "grade": "normal"},
+    "shoes85": {"name": "공허 부츠", "type": "equip", "slot": "shoes", "job": "all", "lv": 85, "stats": {"def": 52, "speed": 16}, "price": 52000, "grade": "normal"},
+    "abyss_crystal": {"name": "심연 수정 조각", "type": "etc", "sell": 130, "desc": "수정 파수꾼의 전리품"},
+    "spider_silk": {"name": "균열 거미줄", "type": "etc", "sell": 136, "desc": "균열 거미의 전리품"},
+    "worm_shell": {"name": "굴착 벌레 껍질", "type": "etc", "sell": 142, "desc": "지하 굴착 벌레의 전리품"},
+    "ooze_gel": {"name": "공허 점액", "type": "etc", "sell": 150, "desc": "분열 점액의 전리품"},
+    "void_eye": {"name": "감시자의 수정체", "type": "etc", "sell": 160, "desc": "공허의 눈의 전리품"},
+    "wisp_flame": {"name": "공허 불씨", "type": "etc", "sell": 168, "desc": "공허 위습의 전리품"},
+    "void_steel": {"name": "공허 강철", "type": "etc", "sell": 180, "desc": "공허 기사의 전리품"},
+    "crystal_core": {"name": "수호자의 핵", "type": "etc", "sell": 520, "desc": "수정 수호자(스페셜)의 전리품"},
+    "void_crown": {"name": "공허의 왕관 조각", "type": "etc", "sell": 900, "desc": "공허 기사단장의 전리품"},
+    "titan_core": {"name": "거신의 심연핵", "type": "etc", "sell": 2500, "desc": "시련의 보스 '심연의 거신 바르노스'의 전리품 — 3차 전직의 증표"},
 // ---- 2026-12-08 DIR-005: 쿠폰 · 개발자 물약 · 펫 소환권 · 보스 전용 장비 (grade "boss" = 상점 판매 없음, 보스에게서만) ----
 // effect.timed = 시간제 버프 { key: 같은 key끼리 시간이 이어짐, stats, sec } · effect.petSummon = 펫 소환 횟수
     "coupon_exp20": { "name":  "경험치 +20% 쿠폰 (10분)", "type":  "use", "effect":  { "timed":  { "key":  "exp20", "stats":  { "expPct":  20 }, "sec":  600 } }, "price":  0, "desc":  "10분간 획득 경험치 +20% (같은 쿠폰은 시간이 이어짐)" },
@@ -244,7 +275,9 @@ BW.data.items = {
     "wpn50": { "name": "직업 무기 Lv50", "items": { "warrior": "warrior_wpn50", "mage": "mage_wpn50", "archer": "archer_wpn50", "pirate": "pirate_wpn50", "thief": "thief_wpn50" } },
     "wpn_cryo": { "name": "서리용의 무기 (보스)", "items": { "warrior": "warrior_wpn_cryo", "mage": "mage_wpn_cryo", "archer": "archer_wpn_cryo", "pirate": "pirate_wpn_cryo", "thief": "thief_wpn_cryo" } },
     "wpn_plague": { "name": "역병 마녀의 무기 (보스)", "items": { "warrior": "warrior_wpn_plague", "mage": "mage_wpn_plague", "archer": "archer_wpn_plague", "pirate": "pirate_wpn_plague", "thief": "thief_wpn_plague" } },
-    "wpn60": { "name": "직업 무기 Lv60", "items": { "warrior": "warrior_wpn60", "mage": "mage_wpn60", "archer": "archer_wpn60", "pirate": "pirate_wpn60", "thief": "thief_wpn60" } }
+    "wpn60": { "name": "직업 무기 Lv60", "items": { "warrior": "warrior_wpn60", "mage": "mage_wpn60", "archer": "archer_wpn60", "pirate": "pirate_wpn60", "thief": "thief_wpn60" } },
+    "wpn70": { "name": "직업 무기 Lv70", "items": { "warrior": "warrior_wpn70", "mage": "mage_wpn70", "archer": "archer_wpn70", "pirate": "pirate_wpn70", "thief": "thief_wpn70" } },
+    "wpn85": { "name": "직업 무기 Lv85", "items": { "warrior": "warrior_wpn85", "mage": "mage_wpn85", "archer": "archer_wpn85", "pirate": "pirate_wpn85", "thief": "thief_wpn85" } }
   },
 // 새 캐릭터 시작 장비와 소지품
   "starter": {

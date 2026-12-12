@@ -202,10 +202,11 @@
     },
     skills() {
       const st = BW.state; if (!st) return;
-      const slots = ['attack', 'skill1', 'skill2', 'skill3'];
+      const slots = ['attack'].concat(BW.data.balance.skillSlots || ['skill1', 'skill2', 'skill3']);   // 스킬 칸 6개 (DIR-017)
       const color = BW.data.jobs[st.job].color;
-      let html = slots.map(slot => {
+      let html = slots.map((slot, i) => {
         const s = BW.sys.char.skillBySlot(slot); if (!s) return '';
+        if (i > 3 && st.adv < s.tier) return '';                 // 4~6칸: 전직 전 스킬은 숨김
         const lv = st.skills[s.id] || 0, off = s.maxLv > 0 && lv <= 0;
         return `<div class="sk${off ? ' off' : ''}" data-slot="${slot}" title="${esc(s.name)} — ${esc(s.desc)}">
           <div class="ico2" style="--c:${color}">${ui.skillIcon(s.id, s.name.slice(0, 2))}</div><div class="cd"></div>
@@ -347,6 +348,7 @@
         if (e.target.closest('.win-x')) { ui.close(name); return; }
         w.def.onClick && w.def.onClick(e, w.el);
       });
+      w.el.addEventListener('change', e => { w.def.onChange && w.def.onChange(e, w.el); });   // 선택 상자 (스킬 키 배치 등)
       // 누른 창을 맨 앞으로 (DOM을 옮기지 않고 z-index만 올린다 → 클릭이 끊기지 않음)
       w.el.addEventListener('pointerdown', () => { w.el.style.zIndex = ++zTop; });
     }
@@ -413,8 +415,16 @@
       hud.skills();
     });
     BW.bus.on('advance', name => {
-      ui.banner('1차 전직 완료!', `이제 당신은 '${name}' 입니다`, 'advance', ['K 스킬창에서 새 스킬(D)과 패시브를 배우세요', '스킬 포인트가 레벨당 3씩 오릅니다']);
+      const t = BW.state.adv;
+      const lines = t >= 3 ? ['K 스킬창에서 3차 스킬을 배우고, 원하는 키에 배치하세요', '3차 스킬은 내 위·아래 층까지 공격합니다']
+        : ['K 스킬창에서 새 스킬(D)과 패시브를 배우세요', '스킬 포인트가 레벨당 3씩 오릅니다'];
+      ui.banner(`${t}차 전직 완료!`, `이제 당신은 '${name}' 입니다`, 'advance', lines);
       hud.full();
+    });
+    // 전용 퀘스트 도착 (DIR-017) — '퀘스트가 날아온다'
+    BW.bus.on('questArrive', q => {
+      ui.sfx('rare');
+      ui.banner('📜 전용 퀘스트 도착!', `${q.id} · ${q.title}`, 'quest', [q.desc]);
     });
     BW.bus.on('menu', act => {
       if (!BW.state || !$('#select').classList.contains('hidden')) return;

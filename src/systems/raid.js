@@ -55,6 +55,8 @@
     if (!best[k] || sec < best[k]) best[k] = Math.round(sec);
     const got = [];
     B.quests.filter(q => q.mode === mode && !b.quests[q.id]).forEach(q => { b.quests[q.id] = Date.now(); got.push(reward(q)); });
+    // 시련 보스 (DIR-017): 첫 처치 → 플래그 → 메인 퀘스트(Q21 심연의 시련) 완료 → 전용 퀘스트 도착
+    if (B.trial && !st.flags[B.trial]) { st.flags[B.trial] = true; got.push('🔓 3차 전직의 길이 열렸다! — 전용 퀘스트가 곧 도착합니다'); setTimeout(() => BW.sys.quest.check(), 1500); }
     const dq = D().dailyQuest;
     if (dq && b.dayQ !== today()) { b.dayQ = today(); got.push(reward(dq)); }
     BW.sys.save.persist();

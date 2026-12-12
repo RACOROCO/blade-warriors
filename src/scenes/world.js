@@ -25,6 +25,7 @@
     init(data) {
       this.mapId = (data && data.map) || 'village';
       this.spawnX = data && data.x != null ? data.x : 150;
+      this.spawnY = data && data.y != null ? data.y : null;     // 도착 높이 (지하 맵의 '지상' 도착 등, DIR-017)
     }
 
     create() {
@@ -67,6 +68,7 @@
       this.physics.add.collider(this.dropGroup, this.platList, null, (d, pf) => this.oneWay(d, pf), this);
       this.physics.add.overlap(this.projGroup, this.mobGroup, (pr, m) => this.projHit(pr, m));
       this.physics.add.overlap(this.player, this.mobGroup, (p, m) => this.touchMob(m));
+      if (this.t3Init) this.t3Init(M);         // 지하 지각(단단한 땅) · 지하 배경 · 스페셜 몬스터 (world_t3.js, DIR-017)
 
       this.barG = this.add.graphics().setDepth(20);       // 몬스터 HP 바
       this.prompt = this.add.text(0, 0, '', { fontFamily: FONT, fontSize: '18px', fontStyle: 'bold', color: '#e8fbff', stroke: '#06223a', strokeThickness: 5 }).setOrigin(0.5, 1).setDepth(40);
@@ -295,7 +297,7 @@
     // ---------------------------------------------------------
     createPlayer() {
       const st = BW.state;
-      const p = this.physics.add.sprite(U.clamp(this.spawnX, 40, this.M.width - 40), GROUND - 40, 'player_' + st.job);
+      const p = this.physics.add.sprite(U.clamp(this.spawnX, 40, this.M.width - 40), (this.spawnY != null ? this.spawnY : GROUND) - 40, 'player_' + st.job);
       p.body.setSize(24, 56, false).setOffset(12, 12);
       p.setCollideWorldBounds(true).setDepth(10);
       this.player = p;
@@ -347,7 +349,7 @@
       else if (inp.justPressed('jump') && ground && !this.frozen) { p.setVelocityY(-P.jump * d.jump); SND('jump'); }
       // ↓ : 발판 위에서 누르면 아래로 내려가기
       if (inp.justPressed('down') && this.onPlatform()) { this.dropUntil = this.time.now + 260; p.setVelocityY(60); }
-      ['attack', 'skill1', 'skill2', 'skill3'].forEach(slot => { if (inp.isDown(slot)) this.useSlot(slot, inp.justPressed(slot)); });
+      ['attack'].concat(B().skillSlots || ['skill1', 'skill2', 'skill3']).forEach(slot => { if (inp.isDown(slot)) this.useSlot(slot, inp.justPressed(slot)); });   // 스킬 칸 6개 (DIR-017)
       if (inp.isDown('pickup') && this.time.now > this.nextPick) { this.tryPickup(); this.nextPick = this.time.now + 110; }
       if (inp.justPressed('hpPotion')) BW.sys.inv.quickPotion('hp');
       if (inp.justPressed('mpPotion')) BW.sys.inv.quickPotion('mp');
@@ -385,10 +387,10 @@
       if (this.raid && !this.raid.ended && !confirm('원정을 포기하고 마을로 돌아갈까요? (입장 횟수는 돌려받지 못합니다)')) return;
       if (this.raid && !this.raid.ended) this.raidFail('leave', true);
       SND('portal');
-      this.changeMap(po.to, po.toX);
+      this.changeMap(po.to, po.toX, po.toY);
     }
 
-    changeMap(to, x) {
+    changeMap(to, x, y) {
       if (this.leaving) return;
       this.leaving = true;
       this.closeNpcUi();                    // 맵을 나가면 NPC 대화창 · NPC가 연 창 자동 종료 (2026-12-11)
@@ -396,7 +398,7 @@
       BW.sys.save.persist();
       BW.ui.closeAll && BW.ui.closeAll(['inven', 'stat', 'skill', 'quest']);
       this.cameras.main.fadeOut(220, 5, 8, 20);
-      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ map: to, x }));
+      this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ map: to, x, y }));
     }
 
     // ---------------------------------------------------------
@@ -438,6 +440,7 @@
         case 'projectile': for (let i = 0; i < (s.hits || 1); i++) this.time.delayedCall(i * 90, () => this.fireProj(s, i, bySkill)); break;
         case 'dash': SND('blade'); this.dashAttack(s, bySkill); break;
         case 'area': SND(s.around ? 'blade' : 'bolt'); this.areaHit(s, bySkill); break;
+        case 'pillar': this.pillarHit(s, bySkill); break;        // 3차 스킬: 위·아래 층까지 (world_t3.js)
       }
     }
 
@@ -523,6 +526,7 @@
       if (crit) dmg *= 1 + (d.critDmg != null ? d.critDmg : b.critMult - 1);
       dmg *= 1 + (d.finalDmg || 0);
       dmg -= D.def;
+      if ((m.shieldUntil || 0) > now()) dmg *= 1 - (m.shieldReduce || 0);   // 수정 수호자의 보호막 (world_t3.js)
       dmg = Math.max(1, Math.round(dmg));
       if (opt.flat) dmg = Math.max(1, Math.round(opt.flat));   // 펫 패시브 등 고정 피해
       SND(crit ? 'crit' : 'hit');
@@ -569,7 +573,7 @@
       if (RS && !D.minion && Math.random() < RS.dropChance) this.spawnDrop(m.x, m.y, 'item', RS.item, 1);
       this.onKill(m);                          // 해방 게이지(일반 맵) · 원정 클리어 (world_ext.js)
       st.record.kills = (st.record.kills || 0) + 1;
-      BW.sys.quest.notify('kill', { mob: m.mid, bySkill: !!bySkill });
+      BW.sys.quest.notify('kill', { mob: m.mid, bySkill: !!bySkill, special: !!D.special });
       if (D.boss && !D.raid) st.record.bossKills = (st.record.bossKills || 0) + 1;   // 훈장 '보스 사냥꾼' 조건
       if (BW.sys.medals && (D.boss || st.record.kills % 10 === 0)) BW.sys.medals.check();
       if (D.boss) {
@@ -578,6 +582,8 @@
         if (!D.raid) BW.bus.emit('banner', '보스 처치!', `${U.josa(D.name, '을', '를')} 쓰러뜨렸습니다`, 'boss');
       }
       if (!D.raid && !D.minion) this.time.delayedCall((D.respawn || b.respawnSec) * 1000, () => this.respawn(m));
+      if (D.special && this.specialDeath) this.specialDeath(m);          // 분열 등 (world_t3.js)
+      if (D.minion && !this.raid) this.time.delayedCall(500, () => { const i = this.mobs.indexOf(m); if (i >= 0) this.mobs.splice(i, 1); if (m.shieldImg) m.shieldImg.destroy(); m.destroy(); });   // 분열 조각은 정리
     }
 
     pickGroup(gid) {
@@ -641,6 +647,7 @@
         const aggro = this.aggroCheck(m, t, adx, ady);       // 선공·추적 규칙 (world_ext.js, balance.aggro)
         const ground = m.body.blocked.down || m.body.touching.down;
         if (t < m.stunUntil) { /* 맞고 밀려나는 중 */ }
+        else if (D.seeker) this.seekerAI(m, t);                 // 끝까지 따라오는 알갱이 (world_t3.js)
         else if (D.raid) this.raidAI(m, t, dx, adx, ground);
         else if (D.boss) this.bossAI(m, t, dx, adx, aggro, ground);
         else if (D.fly) {
@@ -667,6 +674,7 @@
           m.setVelocityX(vx);
           if (D.shape === 'slime' && vx !== 0 && ground && t > m.nextHop) { m.setVelocityY(-230); m.nextHop = t + U.rand(500, 1000); }
         }
+        if (D.special && this.specialAI) this.specialAI(m, t, dx, adx);   // 스페셜 몬스터 기믹 (world_t3.js)
         if (t < (m.slowUntil || 0)) m.setVelocityX(m.body.velocity.x * (1 - m.slowPct));   // 펫 '서리 걸음' 감속
         if (aggro && Math.abs(m.body.velocity.x) < 5) m.setFlipX(dx < 0);
         else if (m.body.velocity.x < -5) m.setFlipX(true); else if (m.body.velocity.x > 5) m.setFlipX(false);
@@ -743,6 +751,7 @@
 
     touchMob(m) {
       if (m.dead || this.dead || now() < this.invulnUntil) return;
+      if (m.D.seeker) { this.seedPop(m); return; }          // 알갱이는 닿으면 터진다
       this.aggroOn(m);                        // 서로 피해를 주고받는 동안은 추적 유지
       this.hurt(m.D.atk * (m.state === 'charge' ? 1.6 : 1) * (m.atkMult || 1), m.x);
       if (m.D.minion && this.raid) this.raidDebuff('cursedPotion');    // 역병 구울: 썩은 물약
@@ -903,6 +912,7 @@
       }
       if (!this.dead && !this.leaving) this.updatePlayer(dt);
       this.updateMobs();
+      if (this.t3Update) this.t3Update(dt);    // 보호막 표시 · 지하 안내 (world_t3.js)
       this.extUpdate(dt);                     // 펫 · 해방 · 디버프 · 원정 · 미니맵 (world_ext.js / world_raid.js)
       // 투사체 사거리
       this.projGroup.getChildren().slice().forEach(pr => { if (Math.abs(pr.x - pr.startX) > pr.range) pr.destroy(); });

@@ -35,6 +35,12 @@
       const kb = st.keybinds, mv = [['stat', 'KeyC', 'KeyS'], ['skill2', 'KeyS', 'KeyW'], ['hpPotion', 'KeyQ', 'Digit1'], ['mpPotion', 'KeyW', 'Digit2']];
       mv.forEach(([act, from, to]) => { if (kb[act] === from) kb[act] = to; });
     }
+    // 스킬 칸 4~6 (DIR-017): 새 기본 키(Q E R)를 이미 다른 동작에 쓰고 있으면 빈 칸으로 둔다 (스킬창에서 직접 지정)
+    ['skill4', 'skill5', 'skill6'].forEach(k => {
+      const v = st.keybinds[k]; if (!v) return;
+      if (Object.keys(st.keybinds).some(o => o !== k && st.keybinds[o] === v)) st.keybinds[k] = '';
+    });
+    st.slotMap = st.slotMap || {};                 // 스킬 키 배치 { 칸: 스킬ID } — 비어 있으면 기본 배치
     st.flags = st.flags || {};
     st.flags.perks = st.flags.perks || {};
     st.settings = Object.assign({ guideOpen: true, questAlpha: 0.92, questMini: false }, st.settings || {});

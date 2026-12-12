@@ -21,7 +21,34 @@
 
   function jobSkills() { return BW.data.skills[S().job]; }
   function skillById(id) { return jobSkills().find(s => s.id === id); }
-  function skillBySlot(slot) { return jobSkills().find(s => s.slot === slot); }
+  // 스킬 키 배치 (DIR-017): st.slotMap = { 슬롯: 스킬ID } 가 있으면 그것을, 없으면 데이터의 기본 slot을 쓴다
+  //   왜? 스킬이 늘어나 A W D 3칸 고정으로는 부족 → 유저가 직접 '어느 키에 어느 스킬'을 고른다
+  function slotMap() { const st = S(); if (!st.slotMap) st.slotMap = {}; return st.slotMap; }
+  function skillBySlot(slot) {
+    const map = slotMap();
+    if (Object.prototype.hasOwnProperty.call(map, slot)) return map[slot] ? skillById(map[slot]) : null;
+    const s = jobSkills().find(x => x.slot === slot);
+    // 기본 자리의 스킬이 다른 칸에 옮겨져 있으면 이 칸은 비운다 (같은 스킬이 두 칸에 나오지 않게)
+    if (s && Object.values(map).includes(s.id)) return null;
+    return s;
+  }
+  function slotOf(id) { const sl = (B().skillSlots || ['skill1', 'skill2', 'skill3']); return sl.find(k => { const s = skillBySlot(k); return s && s.id === id; }) || null; }
+  // 스킬을 칸에 놓는다. 그 칸에 있던 스킬은 원래 이 스킬이 있던 칸으로 자리를 바꾼다 (slot=null 이면 빼기)
+  function assignSlot(id, slot) {
+    const s = skillById(id); if (!s || s.type === 'passive') return false;
+    const map = slotMap(), slots = B().skillSlots || ['skill1', 'skill2', 'skill3'];
+    slots.forEach(k => { if (!Object.prototype.hasOwnProperty.call(map, k)) { const d = skillBySlot(k); map[k] = d ? d.id : null; } });
+    const from = slotOf(id);
+    if (!slot) { if (from) map[from] = null; }
+    else {
+      const prev = map[slot] || null;
+      map[slot] = id;
+      if (from && from !== slot) map[from] = prev;
+    }
+    BW.bus.emit('stats'); BW.sys.save.persist();
+    return true;
+  }
+  function resetSlots() { S().slotMap = {}; BW.bus.emit('stats'); BW.sys.save.persist(); }
   function item(id) { return BW.data.items.list[id]; }
 
   // ---------------------------------------------------------
@@ -183,7 +210,8 @@
       if (p.reqLv === lv) out.push(`새 사냥터 개방: ${BW.data.maps[p.to].name}`);
     }));
     jobSkills().forEach(s => { if (s.unlockLv === lv && s.tier <= S().adv && s.maxLv > 0) out.push(`새 스킬: ${s.name}`); });
-    BW.data.jobs[S().job].adv.forEach(a => { if (a.lv === lv && a.tier === S().adv + 1 && a.tier <= (B().maxAdvTier || 1)) out.push(`${a.tier}차 전직 가능! 마을 전직관 카엘을 찾아가세요`); });
+    const na = nextAdv();
+    if (na && na.lv === lv && na.tier <= (B().maxAdvTier || 1)) out.push(na.reqQuest ? `${na.tier}차 전직 도전 가능! 마을 원정대장에게서 '심연의 시련'을 받으세요` : `${na.tier}차 전직 가능! 마을 전직관 카엘을 찾아가세요`);
     return out;
   }
 
@@ -220,11 +248,23 @@
     return true;
   }
 
-  function nextAdv() { return BW.data.jobs[S().job].adv.find(a => a.tier === S().adv + 1); }
-  function canAdvance() { const a = nextAdv(); return !!a && a.tier <= (B().maxAdvTier || 1) && S().lv >= a.lv; } // balance.maxAdvTier 단계까지만
+  // 다음 전직: balance.advTiers(지금 열린 단계 목록) 중 현재보다 높은 첫 단계. 2차(Lv 30)는 목록에 없어 건너뛴다
+  function nextAdv() {
+    const st = S(), open = B().advTiers;
+    return BW.data.jobs[st.job].adv.filter(a => a.tier > st.adv && (!open || open.includes(a.tier))).sort((x, y) => x.tier - y.tier)[0];
+  }
+  // 전직 조건 막힘 사유 (없으면 '') — reqQuest: 이 퀘스트를 끝내야 전직 가능 (3차 = 시련 보스 → 전용 퀘스트)
+  function advBlock() {
+    const a = nextAdv(), st = S();
+    if (!a || a.tier > (B().maxAdvTier || 1)) return 'none';
+    if (st.lv < a.lv) return 'lv';
+    if (a.reqQuest && !BW.sys.quest.isDone(a.reqQuest)) return 'quest';
+    return '';
+  }
+  function canAdvance() { return advBlock() === ''; } // balance.maxAdvTier 단계까지만
   function advance() {
     if (!canAdvance()) return false;
-    const st = S(); st.adv++;
+    const st = S(); st.adv = nextAdv().tier;
     const d = derived(); st.hp = d.maxHp; st.mp = d.maxMp;
     BW.bus.emit('advance', nextAdvName(st.adv)); BW.bus.emit('stats');
     BW.sys.quest.notify('advance'); BW.sys.save.persist();
@@ -251,7 +291,7 @@
 
   BW.sys.char = {
     runtime, needExp, needExpOld, expScale, derived, gainExp, addStat, autoStat, canLearn, learn,
-    canAdvance, advance, nextAdv, jobTitle, skillById, skillBySlot, jobSkills,
+    canAdvance, advance, nextAdv, advBlock, jobTitle, skillById, skillBySlot, slotOf, assignSlot, resetSlots, jobSkills,
     skillDamage, applyBuff, clampHpMp, equipStats, levelUnlocks, petMods,
     compute, combatPower, powerBreakdown, powerIfEquip, setBonuses, modifiers
   };

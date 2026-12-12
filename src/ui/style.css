@@ -223,6 +223,20 @@ body.touch-on .explog { right: auto; left: 50%; transform: translateX(-50%); bot
 .skr.locked { opacity: .5; }
 .skr .ico2 { flex: none; width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 85%, white), color-mix(in srgb, var(--c) 55%, black)); text-shadow: 0 1px 2px #000; }
 .sk-i { flex: 1; min-width: 0; }
+/* 스킬 키 배치 (DIR-017) */
+.kb-board { border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin: 6px 0 10px; background: rgba(0, 40, 70, .25); }
+.kb-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.kb-h small { flex: 1; opacity: .7; font-size: 11px; min-width: 160px; }
+.kb-h button, .kb-slot button { background: rgba(127, 227, 255, .12); border: 1px solid var(--line); color: #e8fbff; border-radius: 6px; padding: 3px 8px; font-weight: 700; cursor: pointer; }
+.kb-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.kb-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; border-radius: 8px; background: rgba(0, 0, 0, .25); min-width: 0; }
+.kb-slot.wait button { background: #ffe14d; color: #2a1a00; animation: kbBlink .6s infinite alternate; }
+@keyframes kbBlink { from { opacity: .6; } to { opacity: 1; } }
+.kb-slot small { font-size: 10px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.kb-slot .ico2.sm { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 85%, white), color-mix(in srgb, var(--c) 55%, black)); }
+.kb-slot .ico2.sm:empty { background: rgba(255, 255, 255, .06); }
+.sk-slot { margin-left: 6px; background: #0b2238; color: #e8fbff; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; padding: 1px 2px; max-width: 120px; }
+.skw h4.t3 { color: #4dffd8; }
 .sk-i > div { display: flex; gap: 6px; align-items: center; }
 .sk-i b { font-size: 14px; } .sk-i p { margin: 3px 0; font-size: 12.5px; color: var(--ice); }
 .sk-i small { font-size: 11.5px; color: var(--dim); } .sk-i em { color: var(--warn); font-style: normal; }
@@ -740,7 +754,7 @@ body.touch-on .mapsum { max-height: 150px; }
 .skr .sk-btns button.x10 { height: 24px; font-size: 11px !important; font-weight: 800; }
 
 /* 보스 원정 남은 시간 큰 숫자 (2026-12-11) — 숫자 높이 약 80px로 캐릭터보다 크게 */
-.raidbig { position: absolute; left: 50%; top: 128px; transform: translateX(-50%); text-align: center; pointer-events: none; z-index: 5; line-height: 1; }
+.raidbig { position: absolute; left: 50%; top: 178px;   /* 보스 HP 바(아래 끝 약 172px) 밑으로 — 긴 보스 이름과 겹치지 않게 (DIR-017) */ transform: translateX(-50%); text-align: center; pointer-events: none; z-index: 5; line-height: 1; }
 .raidbig small { display: block; font: 800 15px var(--mono); letter-spacing: .3em; color: #ffd1dc; text-shadow: 0 2px 4px #000; margin-bottom: 2px; }
 .raidbig b { font: 900 104px/1 var(--mono); color: #fff; letter-spacing: .02em; -webkit-text-stroke: 3px #5a0018; text-shadow: 0 4px 0 #2a000a, 0 0 22px rgba(255, 77, 109, .7); }
 .raidbig.late b { color: #ff5a6a; animation: hot .6s infinite; }

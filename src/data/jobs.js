@@ -4,6 +4,9 @@
 // grow: 레벨업마다 오르는 최대 HP/MP
 // adv: 전직 단계. tier 1 = 1차 전직 (Lv 10). 2~4차는 자리만 만들어 둠
 // 1차 직업명은 DEC-03 결정 전 임시 이름
+// 2026-12-12 (DIR-017): 3차 전직(Lv 60) — reqQuest: 이 퀘스트(Q22 직업별 전용 퀘스트)를 끝내야 전직관 카엘이 전직시켜 준다
+//   순서: Lv 60 → 시련의 보스 '심연의 거신 바르노스' 첫 처치 → 직업별 전용 퀘스트 도착 → 카엘에게서 3차 전직
+//   2차(Lv 30)는 아직 비어 있음 (balance.advTiers에 없음 → 건너뜀)
 // =============================================================
 BW.data.jobs = {
   "warrior": {
@@ -15,7 +18,7 @@ BW.data.jobs = {
     "adv": [
       { "tier": 1, "lv": 10, "name": "블레이드 나이트", "bonus": { "hp": 120, "mp": 20 } },
       { "tier": 2, "lv": 30, "name": "(2차 미정)", "bonus": {} },
-      { "tier": 3, "lv": 60, "name": "(3차 미정)", "bonus": {} },
+      { "tier": 3, "lv": 60, "name": "블레이드 로드", "bonus": {"hp": 900, "mp": 120}, "reqQuest": "Q22" },
       { "tier": 4, "lv": 100, "name": "(4차 미정)", "bonus": {} }
     ]
   },
@@ -28,7 +31,7 @@ BW.data.jobs = {
     "adv": [
       { "tier": 1, "lv": 10, "name": "스펠 위버", "bonus": { "hp": 40, "mp": 120 } },
       { "tier": 2, "lv": 30, "name": "(2차 미정)", "bonus": {} },
-      { "tier": 3, "lv": 60, "name": "(3차 미정)", "bonus": {} },
+      { "tier": 3, "lv": 60, "name": "스타 소서러", "bonus": {"hp": 300, "mp": 900}, "reqQuest": "Q22" },
       { "tier": 4, "lv": 100, "name": "(4차 미정)", "bonus": {} }
     ]
   },
@@ -41,7 +44,7 @@ BW.data.jobs = {
     "adv": [
       { "tier": 1, "lv": 10, "name": "레인저", "bonus": { "hp": 80, "mp": 40 } },
       { "tier": 2, "lv": 30, "name": "(2차 미정)", "bonus": {} },
-      { "tier": 3, "lv": 60, "name": "(3차 미정)", "bonus": {} },
+      { "tier": 3, "lv": 60, "name": "스카이 헌터", "bonus": {"hp": 600, "mp": 300}, "reqQuest": "Q22" },
       { "tier": 4, "lv": 100, "name": "(4차 미정)", "bonus": {} }
     ]
   },
@@ -54,7 +57,7 @@ BW.data.jobs = {
     "adv": [
       { "tier": 1, "lv": 10, "name": "스톰 라이더", "bonus": { "hp": 100, "mp": 40 } },
       { "tier": 2, "lv": 30, "name": "(2차 미정)", "bonus": {} },
-      { "tier": 3, "lv": 60, "name": "(3차 미정)", "bonus": {} },
+      { "tier": 3, "lv": 60, "name": "썬더 캡틴", "bonus": {"hp": 750, "mp": 300}, "reqQuest": "Q22" },
       { "tier": 4, "lv": 100, "name": "(4차 미정)", "bonus": {} }
     ]
   },
@@ -67,7 +70,7 @@ BW.data.jobs = {
     "adv": [
       { "tier": 1, "lv": 10, "name": "섀도우 워커", "bonus": { "hp": 80, "mp": 40 } },
       { "tier": 2, "lv": 30, "name": "(2차 미정)", "bonus": {} },
-      { "tier": 3, "lv": 60, "name": "(3차 미정)", "bonus": {} },
+      { "tier": 3, "lv": 60, "name": "나이트 리퍼", "bonus": {"hp": 600, "mp": 300}, "reqQuest": "Q22" },
       { "tier": 4, "lv": 100, "name": "(4차 미정)", "bonus": {} }
     ]
   }

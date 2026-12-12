@@ -73,7 +73,19 @@
       `<ellipse cx="100" cy="70" rx="58" ry="9" fill="#ffffff" opacity=".85"/><ellipse cx="60" cy="76" rx="40" ry="8" fill="#e8f2ff" opacity=".9"/><ellipse cx="150" cy="78" rx="44" ry="8" fill="#e8f2ff" opacity=".9"/>` +
       `<path d="M66 62 L100 40 L134 62 Z" fill="#fff0b0"/><rect x="70" y="62" width="60" height="4" fill="#f4e4a0"/>` +
       [74, 88, 102, 116].map(x => `<rect x="${x}" y="66" width="6" height="16" fill="#fffbe8"/>`).join('') + `<rect x="68" y="82" width="64" height="4" fill="#f4e4a0"/>` +
-      `<circle cx="100" cy="50" r="3" fill="#fff" /><circle cx="100" cy="50" r="9" fill="#fff6c8" opacity=".4"/>`
+      `<circle cx="100" cy="50" r="3" fill="#fff" /><circle cx="100" cy="50" r="9" fill="#fff6c8" opacity=".4"/>`,
+    // ---- 2026-12-12 심연 세계 (DIR-017) ----
+    field10: (M, r) => `<rect y="0" width="200" height="30" fill="#123a4a"/><rect y="30" width="200" height="6" fill="#2a4a5a"/><rect x="70" y="30" width="22" height="6" fill="#020a14"/><rect x="140" y="30" width="22" height="6" fill="#020a14"/>` +
+      `<rect y="36" width="200" height="50" fill="#04121c" opacity=".85"/>` + [20, 50, 110, 170].map(x => `<path d="M${x} 36 L${x + 5} ${48 + (x % 7)} L${x + 10} 36 Z" fill="#2a4a5a"/>`).join('') +
+      [30, 96, 150].map(x => `<path d="M${x} 86 L${x + 7} ${62 + (x % 9)} L${x + 14} 86 Z" fill="#6ff0ff" opacity=".8"/><circle cx="${x + 7}" cy="74" r="12" fill="#6ff0ff" opacity=".15"/>`).join('') +
+      `<path d="M81 30 L81 70" stroke="#6ff0ff" stroke-dasharray="3 3" opacity=".6"/>`,
+    field11: (M, r) => `<path d="M0 0 L200 0 L200 18 Q150 30 100 16 Q50 30 0 18 Z" fill="#1c1028"/>` +
+      `<path d="M96 0 L104 30 L92 52 L108 86" stroke="#b45aff" stroke-width="4" fill="none" opacity=".8"/><path d="M96 0 L104 30 L92 52 L108 86" stroke="#ff5ad2" stroke-width="10" fill="none" opacity=".15"/>` +
+      `<circle cx="40" cy="56" r="10" fill="#f4eaff"/><circle cx="43" cy="56" r="5" fill="#ff4d8a"/><circle cx="44" cy="56" r="2" fill="#000"/>` +
+      `<ellipse cx="150" cy="80" rx="18" ry="8" fill="#b45aff" opacity=".85"/><ellipse cx="170" cy="83" rx="9" ry="4" fill="#d28aff"/>`,
+    field12: (M, r) => stars(r, 26, 60) + `<rect x="84" y="40" width="32" height="46" fill="#2a2440"/><rect x="80" y="36" width="40" height="6" fill="#ffd24d"/><path d="M84 40 L100 18 L116 40 Z" fill="#3a2a6a"/>` +
+      `<rect x="92" y="54" width="16" height="22" fill="#0a0614"/><circle cx="100" cy="62" r="3" fill="#ff4dd2"/>` +
+      [30, 160].map(x => `<rect x="${x}" y="50" width="12" height="36" fill="#3a2a6a"/><rect x="${x + 2}" y="56" width="8" height="3" fill="#b48cff"/>`).join('')
   };
   // 맵 썸네일 SVG (가로 200 × 세로 110). grey = 잠긴 맵이면 회색조
   const artCache = {};
@@ -95,8 +107,24 @@
   //   레퍼런스(MAP_Design)에서 가져온 것은 '구성 원리'뿐: 지역을 한 덩어리로 묶어 보이게, 길로 잇기, 가장자리 구름, 양피지 틀
   //   그림은 전부 이 게임만의 것 (코드로 그린 SVG — 외부 이미지 없이 단일 파일 빌드에 그대로 들어감)
   //   핀 위치(data/worlds.js pins)와 지역 중심 좌표를 맞춰 둠 → 핀 % × (1000, 300) = 아래 R 좌표
-  let worldArtCache = null;
-  ui.worldArt = () => {
+  let worldArtCache = null, abyssArtCache = null;
+  // 심연 세계 전경 (DIR-017): 위는 갈라진 지각, 아래로 내려갈수록 어두워지는 세 개의 동굴방을 굴로 잇는다
+  function abyssArt() {
+    if (abyssArtCache) return abyssArtCache;
+    const r = rng(77), cham = [[220, 108, '#6ff0ff', '수정 지하 동굴'], [520, 180, '#b45aff', '균열의 심연'], [800, 234, '#ffd24d', '공허의 왕좌']];
+    const stal = Array.from({ length: 40 }, (_, i) => { const x = i * 25 + r() * 10, h = 10 + r() * 26; return `<path d="M${x} 56 L${x + 6} ${56 + h} L${x + 12} 56 Z" fill="#1a2a3a"/>`; }).join('');
+    const glow = cham.map(([x, y, c]) => `<ellipse cx="${x}" cy="${y}" rx="120" ry="48" fill="${c}" opacity=".12"/><ellipse cx="${x}" cy="${y}" rx="96" ry="34" fill="#05030c" stroke="${c}" stroke-width="2" opacity=".95"/>` +
+      Array.from({ length: 6 }, () => { const cx = x - 80 + r() * 160; return `<path d="M${cx} ${y + 30} L${cx + 5} ${y + 10 - r() * 14} L${cx + 10} ${y + 30} Z" fill="${c}" opacity=".7"/>`; }).join('')).join('');
+    const tunnel = `<path d="M60 40 Q140 70 220 108 Q370 150 520 180 Q660 210 800 234" stroke="#4dffd8" stroke-width="3" stroke-dasharray="8 7" fill="none" opacity=".6"/>`;
+    abyssArtCache = `<svg class="wm-world" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs><linearGradient id="abg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a2a4a"/><stop offset=".2" stop-color="#0a1020"/><stop offset="1" stop-color="#000"/></linearGradient></defs>
+      <rect width="1000" height="300" fill="url(#abg)"/><rect width="1000" height="56" fill="#2a3a5a"/><rect y="50" width="1000" height="8" fill="#3a4a6a"/>
+      <rect x="40" y="48" width="44" height="12" fill="#000"/>${stal}${glow}${tunnel}
+      <text x="500" y="28" text-anchor="middle" font-size="22" font-weight="800" fill="#bff3ff" letter-spacing="6">THE ABYSS · 심연 세계</text></svg>`;
+    return abyssArtCache;
+  }
+  ui.worldArt = (art) => {
+    if (art === 'abyss') return abyssArt();
     if (worldArtCache) return worldArtCache;
     const r = rng(42), INK = '#2b1d12';
     const f1 = v => v.toFixed(1);
@@ -294,8 +322,8 @@
         <div class="wm-wt"><small>${esc(WD.en)} · ${page + 1} / ${W().length}</small><b>${esc(WD.name)}</b><span>Lv ${WD.lv[0]} ~ ${WD.lv[1]}</span></div>
         <button data-a="wpg" data-d="1" ${page < W().length - 1 ? '' : 'disabled'}>다음 세계 ▶</button></div>`;
       if (WD.status !== 'open') {
-        return `<div class="wm">${nav}<div class="wm-stage soon"><div class="wm-bg">${ui.worldArt()}</div>
-          <div class="wm-soon"><b>🛠 개발 예정</b><p>${esc(WD.desc)}</p><p class="tip">Lv 60을 넘는 신규 세계관은 업데이트로 계속 추가됩니다 · 지금은 가티즈 월드(1페이지)에서 모험하세요</p></div></div></div>`;
+        return `<div class="wm">${nav}<div class="wm-stage soon"><div class="wm-bg">${ui.worldArt(WD.art)}</div>
+          <div class="wm-soon"><b>🛠 개발 예정</b><p>${esc(WD.desc)}</p><p class="tip">Lv 60을 넘는 신규 세계관은 업데이트로 계속 추가됩니다 · 지금은 가티즈 월드 · 심연 세계에서 모험하세요</p></div></div></div>`;
       }
       const ids = WD.maps.filter(id => maps[id]);
       const sel = mapSel && maps[mapSel] && ids.includes(mapSel) ? mapSel : (ids.includes(here) ? here : ids[0]);
@@ -323,7 +351,7 @@
       }).join('');
       const bgm = (BW.data.audio.mapBgm[sel] || '').toUpperCase();
       return `<div class="wm">${nav}
-        <div class="wm-stage full"><div class="wm-bg">${ui.worldArt()}</div><div class="wm-pins">${pins}</div></div>
+        <div class="wm-stage full"><div class="wm-bg">${ui.worldArt(WD.art)}</div><div class="wm-pins">${pins}</div></div>
         <div class="wm-route">${cards}</div>
         <div class="wm-body">
           <div class="wm-det"><div class="wm-dh"><div class="wm-big">${ui.mapArt(sel)}</div><div><h4>${esc(m.name)}</h4><small class="wm-lv">권장 Lv ${m.lv[0]}~${m.lv[1]} · 입장 Lv ${entryLv(sel)}</small>

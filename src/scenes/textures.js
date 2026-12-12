@@ -232,6 +232,113 @@
       g.lineStyle(4, 0x6a4a2a, 1); g.lineBetween(w * 0.88, h * 0.98, w * 0.88, h * 0.22);                     // 지팡이
       g.fillStyle(0xe8e0d0, 1); g.fillCircle(w * 0.88, h * 0.2, 9); g.fillStyle(dk, 1); g.fillCircle(w * 0.86, h * 0.19, 2); g.fillCircle(w * 0.91, h * 0.19, 2);
       g.fillStyle(c, 0.35); g.fillCircle(w * 0.88, h * 0.2, 16);
+    },
+    // ---- 2026-12-12 심연 세계 (DIR-017) — 기존 '동물·사람' 모양과 확 다르게: 수정·벌레·눈·정령·빈 갑옷 ----
+    crystal(g, w, h, c, m) {                // 수정 파수꾼/수호자: 떠 있는 결정 다발 + 빛나는 핵
+      const dk = shade(c, -0.45), lt = shade(c, 0.5);
+      g.fillStyle(c, 0.18); g.fillEllipse(w / 2, h * 0.55, w, h * 0.9);
+      g.fillStyle(dk, 1); g.fillTriangle(w * 0.08, h * 0.62, w * 0.3, h * 0.2, w * 0.4, h * 0.8);
+      g.fillTriangle(w * 0.92, h * 0.62, w * 0.7, h * 0.2, w * 0.6, h * 0.8);
+      g.fillStyle(c, 1); g.fillTriangle(w * 0.5, 0, w * 0.78, h * 0.5, w * 0.22, h * 0.5);
+      g.fillTriangle(w * 0.22, h * 0.5, w * 0.78, h * 0.5, w * 0.5, h * 0.98);
+      g.fillStyle(lt, 1); g.fillTriangle(w * 0.5, h * 0.04, w * 0.6, h * 0.5, w * 0.4, h * 0.5);
+      g.fillStyle(0xffffff, 0.9); g.fillCircle(w * 0.5, h * 0.5, Math.max(4, w * 0.1));
+      g.fillStyle(m.special ? 0xffe14d : 0x1a2a4a, 1); g.fillCircle(w * 0.5, h * 0.5, Math.max(2, w * 0.05));
+      if (m.special) { g.lineStyle(3, 0xffffff, 0.8); g.strokeEllipse(w / 2, h * 0.55, w * 0.98, h * 0.4); }
+    },
+    spider(g, w, h, c) {                    // 균열 거미: 넓게 벌린 다리 8개 + 붉은 눈 무리
+      const dk = shade(c, -0.55);
+      g.fillStyle(0x000000, 0.25); g.fillEllipse(w / 2, h - 2, w * 0.9, 6);
+      g.lineStyle(4, dk, 1);
+      for (let i = 0; i < 4; i++) {
+        const y0 = h * (0.45 + i * 0.06), xs = w * (0.08 + i * 0.05);
+        g.lineBetween(w * 0.42, y0, xs, h * 0.2 + i * 4); g.lineBetween(xs, h * 0.2 + i * 4, xs - 4, h - 2);
+        g.lineBetween(w * 0.58, y0, w - xs, h * 0.2 + i * 4); g.lineBetween(w - xs, h * 0.2 + i * 4, w - xs + 4, h - 2);
+      }
+      g.fillStyle(dk, 1); g.fillEllipse(w * 0.36, h * 0.52, w * 0.4, h * 0.6);
+      g.fillStyle(c, 1); g.fillEllipse(w * 0.64, h * 0.52, w * 0.3, h * 0.46);
+      g.fillStyle(shade(c, 0.4), 1); g.fillRect(w * 0.26, h * 0.4, w * 0.2, 3); g.fillRect(w * 0.3, h * 0.56, w * 0.12, 3);
+      g.fillStyle(0xff3a5a, 1); [[0.7, 0.42], [0.78, 0.44], [0.74, 0.52], [0.82, 0.54]].forEach(p => g.fillCircle(w * p[0], h * p[1], 2.5));
+    },
+    worm(g, w, h, c) {                      // 굴착 벌레/심연 웜: 마디 몸통 + 둥근 이빨 입
+      const dk = shade(c, -0.45), lt = shade(c, 0.35), n = 5;
+      g.fillStyle(0x000000, 0.25); g.fillEllipse(w / 2, h - 2, w * 0.95, 6);
+      for (let i = 0; i < n; i++) {
+        const x = w * (0.1 + i * 0.16), r = h * (0.26 + i * 0.03), y = h - r - 2 - Math.sin(i * 1.3) * h * 0.08;
+        g.fillStyle(dk, 1); g.fillCircle(x, y, r + 2); g.fillStyle(i % 2 ? c : lt, 1); g.fillCircle(x, y, r);
+      }
+      const hx = w * 0.86, hy = h * 0.42, hr = h * 0.4;
+      g.fillStyle(dk, 1); g.fillCircle(hx, hy, hr + 2); g.fillStyle(c, 1); g.fillCircle(hx, hy, hr);
+      g.fillStyle(0x2a0a1a, 1); g.fillCircle(hx + hr * 0.3, hy, hr * 0.55);
+      g.fillStyle(0xfff4dc, 1); for (let a = 0; a < 6; a++) { const t = a / 6 * Math.PI * 2; g.fillCircle(hx + hr * 0.3 + Math.cos(t) * hr * 0.42, hy + Math.sin(t) * hr * 0.42, 2.2); }
+    },
+    ooze(g, w, h, c) {                      // 분열 점액: 흘러내리는 형태 + 속에 비치는 핵 여러 개
+      const dk = shade(c, -0.35);
+      g.fillStyle(0x000000, 0.25); g.fillEllipse(w / 2, h - 2, w * 0.95, 6);
+      g.fillStyle(dk, 1); g.fillEllipse(w / 2, h * 0.72, w, h * 0.56);
+      g.fillStyle(c, 0.92); g.fillEllipse(w / 2, h * 0.58, w * 0.86, h * 0.8); g.fillEllipse(w * 0.3, h * 0.8, w * 0.4, h * 0.36); g.fillEllipse(w * 0.72, h * 0.82, w * 0.38, h * 0.32);
+      g.fillStyle(0xffffff, 0.5); g.fillEllipse(w * 0.36, h * 0.34, w * 0.2, h * 0.12);
+      g.fillStyle(0xffe14d, 0.9); g.fillCircle(w * 0.44, h * 0.6, Math.max(2, w * 0.06)); g.fillCircle(w * 0.6, h * 0.66, Math.max(2, w * 0.05)); g.fillCircle(w * 0.52, h * 0.48, Math.max(2, w * 0.04));
+    },
+    eye(g, w, h, c) {                       // 공허의 눈: 떠다니는 거대 눈알 + 촉수
+      const dk = shade(c, -0.55);
+      g.lineStyle(4, dk, 1); for (let i = 0; i < 5; i++) { const x = w * (0.25 + i * 0.12); g.lineBetween(x, h * 0.7, x + (i - 2) * 4, h - 2); }
+      g.fillStyle(dk, 1); g.fillCircle(w / 2, h * 0.44, w * 0.44);
+      g.fillStyle(0xf4eaff, 1); g.fillCircle(w / 2, h * 0.44, w * 0.38);
+      g.fillStyle(c, 1); g.fillCircle(w * 0.56, h * 0.44, w * 0.2);
+      g.fillStyle(0x0a0a14, 1); g.fillEllipse(w * 0.58, h * 0.44, w * 0.08, w * 0.26);
+      g.fillStyle(0xffffff, 0.9); g.fillCircle(w * 0.48, h * 0.34, w * 0.05);
+      g.lineStyle(2, 0xff4d6d, 0.7); g.lineBetween(w * 0.2, h * 0.36, w * 0.34, h * 0.42); g.lineBetween(w * 0.22, h * 0.54, w * 0.36, h * 0.5);
+    },
+    wisp(g, w, h, c) {                      // 공허 위습: 불꽃 꼬리 + 빈 눈구멍
+      const lt = shade(c, 0.5);
+      g.fillStyle(c, 0.25); g.fillCircle(w / 2, h * 0.4, w * 0.5);
+      g.fillStyle(c, 1); g.fillCircle(w / 2, h * 0.4, w * 0.36); g.fillTriangle(w * 0.16, h * 0.42, w * 0.84, h * 0.42, w * 0.5, h);
+      g.fillTriangle(w * 0.2, h * 0.4, w * 0.36, h * 0.4, w * 0.18, h * 0.84); g.fillTriangle(w * 0.64, h * 0.4, w * 0.8, h * 0.4, w * 0.84, h * 0.86);
+      g.fillStyle(lt, 1); g.fillCircle(w / 2, h * 0.42, w * 0.22); g.fillTriangle(w * 0.32, h * 0.46, w * 0.68, h * 0.46, w * 0.5, h * 0.8);
+      g.fillStyle(0x0a0a1a, 1); g.fillEllipse(w * 0.4, h * 0.36, w * 0.12, h * 0.1); g.fillEllipse(w * 0.6, h * 0.36, w * 0.12, h * 0.1);
+    },
+    vknight(g, w, h, c, m) {                // 공허 기사: 속이 빈 갑옷 + 보랏빛 눈 + 대형 창
+      const dk = shade(c, -0.4), lt = shade(c, 0.45), glow = m.boss ? 0xff4dd2 : 0xb48cff;
+      g.fillStyle(0x000000, 0.25); g.fillEllipse(w / 2, h - 3, w * 0.8, 8);
+      g.lineStyle(Math.max(4, w * 0.06), 0x9aa4c0, 1); g.lineBetween(w * 0.86, h, w * 0.86, h * 0.04);
+      g.fillStyle(0xd8e0ff, 1); g.fillTriangle(w * 0.86, 0, w * 0.94, h * 0.12, w * 0.78, h * 0.12);
+      g.fillStyle(dk, 1); g.fillRect(w * 0.28, h * 0.66, w * 0.14, h * 0.34); g.fillRect(w * 0.52, h * 0.66, w * 0.14, h * 0.34);
+      g.fillStyle(c, 1); g.fillRoundedRect(w * 0.2, h * 0.28, w * 0.54, h * 0.42, 6);
+      g.fillStyle(lt, 1); g.fillRect(w * 0.12, h * 0.26, w * 0.2, h * 0.1); g.fillRect(w * 0.62, h * 0.26, w * 0.2, h * 0.1);
+      g.fillStyle(0x0a0614, 1); g.fillRect(w * 0.36, h * 0.38, w * 0.22, h * 0.2);           // 빈 가슴
+      g.fillStyle(glow, 0.7); g.fillCircle(w * 0.47, h * 0.48, w * 0.06);
+      g.fillStyle(c, 1); g.fillRoundedRect(w * 0.3, h * 0.06, w * 0.34, h * 0.22, 6);
+      g.fillStyle(0x0a0614, 1); g.fillRect(w * 0.34, h * 0.14, w * 0.26, h * 0.05);
+      g.fillStyle(glow, 1); g.fillRect(w * 0.38, h * 0.15, w * 0.06, h * 0.03); g.fillRect(w * 0.5, h * 0.15, w * 0.06, h * 0.03);
+      g.fillStyle(lt, 1); g.fillTriangle(w * 0.46, 0, w * 0.52, h * 0.08, w * 0.4, h * 0.08);
+      if (m.boss) { g.fillStyle(0xffd34d, 1); for (let i = 0; i < 3; i++) g.fillTriangle(w * (0.32 + i * 0.11), h * 0.06, w * (0.38 + i * 0.11), h * 0.06, w * (0.35 + i * 0.11), 0); }
+    },
+    titan(g, w, h, c) {                     // 시련 보스 '심연의 거신': 화면 1/3 크기 · 균열 몸통 + 수정 어깨 + 세 개의 눈
+      const dk = shade(c, -0.5), lt = shade(c, 0.4), cr = 0x6ff0ff, mg = 0xff5ad2;
+      g.fillStyle(0x000000, 0.3); g.fillEllipse(w / 2, h - 4, w * 0.9, 18);
+      g.fillStyle(dk, 1); g.fillRoundedRect(w * 0.26, h * 0.7, w * 0.16, h * 0.3, 12); g.fillRoundedRect(w * 0.58, h * 0.7, w * 0.16, h * 0.3, 12);      // 다리
+      g.fillStyle(dk, 1); g.fillRoundedRect(w * 0.02, h * 0.3, w * 0.16, h * 0.56, 20); g.fillRoundedRect(w * 0.82, h * 0.3, w * 0.16, h * 0.56, 20);   // 팔
+      g.fillStyle(c, 1); g.fillEllipse(w * 0.1, h * 0.86, w * 0.2, h * 0.16); g.fillEllipse(w * 0.9, h * 0.86, w * 0.2, h * 0.16);                      // 주먹
+      g.fillStyle(c, 1); g.fillRoundedRect(w * 0.16, h * 0.22, w * 0.68, h * 0.56, 40);                                                                 // 몸통
+      g.fillStyle(lt, 0.5); g.fillRoundedRect(w * 0.22, h * 0.26, w * 0.56, h * 0.08, 16);
+      g.lineStyle(6, mg, 0.9); g.lineBetween(w * 0.5, h * 0.3, w * 0.44, h * 0.46); g.lineBetween(w * 0.44, h * 0.46, w * 0.54, h * 0.58); g.lineBetween(w * 0.54, h * 0.58, w * 0.48, h * 0.76);  // 균열
+      g.fillStyle(mg, 0.85); g.fillCircle(w * 0.5, h * 0.52, w * 0.05); g.fillStyle(0xffffff, 0.9); g.fillCircle(w * 0.5, h * 0.52, w * 0.02);         // 심장
+      g.fillStyle(cr, 1);                                                                                                                                // 수정 어깨
+      for (let i = 0; i < 4; i++) {
+        g.fillTriangle(w * (0.14 + i * 0.04), h * 0.3, w * (0.18 + i * 0.04), h * (0.04 + (i % 2) * 0.06), w * (0.22 + i * 0.04), h * 0.3);
+        g.fillTriangle(w * (0.78 - i * 0.04), h * 0.3, w * (0.82 - i * 0.04), h * (0.04 + (i % 2) * 0.06), w * (0.86 - i * 0.04), h * 0.3);
+      }
+      g.fillStyle(dk, 1); g.fillRoundedRect(w * 0.36, h * 0.02, w * 0.28, h * 0.24, 24);                                                                 // 머리
+      g.fillStyle(0x0a0614, 1); g.fillRoundedRect(w * 0.39, h * 0.09, w * 0.22, h * 0.1, 10);
+      g.fillStyle(0xffe14d, 1); g.fillCircle(w * 0.43, h * 0.14, w * 0.018); g.fillCircle(w * 0.57, h * 0.14, w * 0.018); g.fillStyle(mg, 1); g.fillCircle(w * 0.5, h * 0.12, w * 0.022);
+      g.fillStyle(cr, 1); g.fillTriangle(w * 0.4, h * 0.04, w * 0.44, 0, w * 0.46, h * 0.04); g.fillTriangle(w * 0.54, h * 0.04, w * 0.56, 0, w * 0.6, h * 0.04);
+    },
+    seed(g, w, h, c) {                      // 심연의 알갱이(추적형 공격): 가시 달린 빛 구슬
+      const lt = shade(c, 0.5);
+      g.fillStyle(c, 0.3); g.fillCircle(w / 2, h / 2, w / 2);
+      g.fillStyle(c, 1); for (let a = 0; a < 8; a++) { const t = a / 8 * Math.PI * 2, r = w * 0.48, r2 = w * 0.22; g.fillTriangle(w / 2 + Math.cos(t) * r, h / 2 + Math.sin(t) * r, w / 2 + Math.cos(t + 0.4) * r2, h / 2 + Math.sin(t + 0.4) * r2, w / 2 + Math.cos(t - 0.4) * r2, h / 2 + Math.sin(t - 0.4) * r2); }
+      g.fillStyle(lt, 1); g.fillCircle(w / 2, h / 2, w * 0.26); g.fillStyle(0xffffff, 1); g.fillCircle(w * 0.44, h * 0.44, w * 0.1);
     }
   };
 

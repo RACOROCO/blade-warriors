@@ -211,20 +211,43 @@
         const type = basic ? '기본' : s.type === 'buff' ? '버프' : s.type === 'passive' ? '패시브' : '공격';
         const info = s.type === 'passive' ? '항상 적용' : s.type === 'buff' ? `MP ${s.mp} · ${s.duration}초 지속` : `MP ${s.mp || 0} · 쿨 ${s.cd}s · ${Math.round(BW.sys.char.skillDamage(s) * 100)}%${s.hits > 1 ? ' ×' + s.hits : ''}`;
         const lock = st.adv < s.tier ? `${s.tier}차 전직 후` : st.lv < s.unlockLv ? `Lv ${s.unlockLv}부터` : '';
+        // 키 배치 (DIR-017): 공격·버프 스킬은 6칸 중 원하는 칸(키)에 놓는다 · 기본 공격(Z)은 고정
+        const cur = BW.sys.char.slotOf(s.id);
+        const slotSel = s.slot === 'attack' ? `<kbd>${esc(BW.sys.input.keyName('attack'))}</kbd>` : (s.type === 'passive' || s.type === 'move') ? ''
+          : `<select class="sk-slot" data-a="slot" data-id="${s.id}" title="이 스킬을 쓸 키">${['<option value="">키 없음</option>'].concat(SLOTS().map((k, i) => `<option value="${k}"${cur === k ? ' selected' : ''}>칸${i + 1} · ${esc(BW.sys.input.keyName(k) || '—')}</option>`)).join('')}</select>`;
         return `<div class="skr${locked ? ' locked' : ''}${lv ? ' has' : ''}">
           <div class="ico2" style="--c:${color}">${ui.skillIcon(s.id, s.name.slice(0, 2))}</div>
-          <div class="sk-i"><div><b>${esc(s.name)}</b><span class="tag t-${s.type}">${type}</span>${s.slot ? `<kbd>${esc(BW.sys.input.keyName(s.slot))}</kbd>` : ''}</div>
+          <div class="sk-i"><div><b>${esc(s.name)}</b><span class="tag t-${s.type}">${type}</span>${slotSel}</div>
             <p>${esc(s.desc)}</p><small>${basic ? '처음부터 사용 가능' : `Lv ${lv} / ${s.maxLv}`} · ${info}${lock ? ` · <em>${lock}</em>` : ''}</small></div>
           ${basic ? '' : `<div class="sk-btns"><button data-a="learn" data-id="${s.id}" ${can ? '' : 'disabled'}>+</button><button class="x10" data-a="learn" data-n="10" data-id="${s.id}" ${can ? '' : 'disabled'} title="한 번에 10레벨 (남은 포인트·상한까지)">+10</button></div>`}</div>`;
       };
-      const adv = J.adv.find(a => a.tier === 1);
+      const adv = J.adv.find(a => a.tier === 1), adv3 = J.adv.find(a => a.tier === 3);
+      const t3 = list.filter(s => s.tier === 3);
+      // 스킬 키 배치판: 칸 6개 — 칸의 키를 눌러 바꾸고, 아래 스킬마다 '어느 칸'에 둘지 고른다
+      const board = SLOTS().map((k, i) => {
+        const s = BW.sys.char.skillBySlot(k), kn = BW.sys.input.keyName(k);
+        return `<div class="kb-slot${rebindSlot === k ? ' wait' : ''}"><button data-a="rebind" data-k="${k}" title="눌러서 이 칸의 키 바꾸기">${rebindSlot === k ? '키 입력…' : esc(kn || '—')}</button>
+          <div class="ico2 sm" style="--c:${color}">${s ? ui.skillIcon(s.id, s.name.slice(0, 2)) : ''}</div><small>${s ? esc(s.name) : `칸 ${i + 1} 비어 있음`}</small></div>`;
+      }).join('');
       return `<div class="skw">
         <div class="st-pts"><span>남은 스킬 포인트</span><b>${st.sp}</b><small>레벨업마다 +${st.adv >= 1 ? BW.data.balance.spPerLevelAdvanced : BW.data.balance.spPerLevel}</small></div>
+        <div class="kb-board"><div class="kb-h"><b>스킬 키 배치</b><small>키 칸을 눌러 키 변경 (PC) · 스킬 옆 칸 선택으로 배치 (휴대폰 버튼도 같은 칸)</small><button data-a="slotReset">기본 배치</button></div><div class="kb-row">${board}</div></div>
         <h4>초보자 · ${esc(J.name)}</h4>${list.filter(s => s.tier === 0).map(row).join('')}
         <h4>1차 전직 · ${esc(adv.name)} <small>(Lv ${adv.lv})</small></h4>${list.filter(s => s.tier === 1).map(row).join('')}
+        ${t3.length && adv3 ? `<h4 class="t3">3차 전직 · ${esc(adv3.name)} <small>(Lv ${adv3.lv} · 시련 보스 + 전용 퀘스트)</small></h4>${t3.map(row).join('')}` : ''}
       </div>`;
     },
+    onChange(e) {
+      const sel = e.target.closest('[data-a="slot"]'); if (!sel) return;
+      BW.sys.char.assignSlot(sel.dataset.id, sel.value || null);
+      ui.sfx('ui'); ui.rerender(['skill']);
+    },
     onClick(e) {
+      const r = e.target.closest('[data-a="rebind"],[data-a="slotReset"]');
+      if (r) {
+        if (r.dataset.a === 'slotReset') { BW.sys.char.resetSlots(); ui.sfx('ui'); ui.rerender(['skill']); return; }
+        startRebind(r.dataset.k); return;
+      }
       const b = e.target.closest('[data-a="learn"]'); if (!b || b.disabled) return;
       const s = BW.sys.char.skillById(b.dataset.id);
       // +10: 스킬 상한이 커져서(T44) 한 번에 여러 레벨 — 남은 포인트나 상한에 닿으면 멈춤
@@ -233,6 +256,27 @@
       if (n) BW.bus.emit('toast', `${s.name} Lv ${S().skills[s.id]}${n > 1 ? ` (+${n})` : ''}`, 'ok');
     }
   });
+
+  // ---- 스킬 칸 키 바꾸기 (PC): 칸을 누른 뒤 원하는 키 한 번 → 그 키를 쓰던 다른 동작과 자리를 바꾼다 ----
+  const SLOTS = () => BW.data.balance.skillSlots || ['skill1', 'skill2', 'skill3'];
+  let rebindSlot = null;
+  function startRebind(slot) {
+    rebindSlot = slot; ui.rerender(['skill']);
+    const fn = e => {
+      e.preventDefault(); e.stopImmediatePropagation();
+      window.removeEventListener('keydown', fn, true);
+      const kb = S().keybinds, k = rebindSlot; rebindSlot = null;
+      if (e.code !== 'Escape' && k) {
+        const old = kb[k] || '';
+        Object.keys(kb).forEach(o => { if (o !== k && kb[o] === e.code) kb[o] = old; });   // 키 자리 바꾸기
+        kb[k] = e.code;
+        BW.sys.save.persist(); BW.bus.emit('stats');
+        BW.bus.emit('toast', `칸 ${SLOTS().indexOf(k) + 1} = ${BW.sys.input.keyName(k)} 키`, 'ok');
+      }
+      ui.rerender(['skill']);
+    };
+    window.addEventListener('keydown', fn, true);   // 캡처 단계: 게임 조작보다 먼저 가로챈다
+  }
 
   // ================= 퀘스트 =================
   function rewardText(r) {
@@ -250,6 +294,7 @@
         ${BW.sys.quest.progressText(q) ? `<div class="qprog">${BW.sys.quest.progressText(q)}</div>` : ''}<div class="qrw">보상: ${esc(rewardText(q.reward || {}))}</div></div>`
         : `<div class="qcur done"><b>모든 퀘스트 완료!</b><p>실험 빌드의 끝까지 왔습니다. 다음 업데이트를 기다려 주세요.</p></div>`;
       const list = Q.map((x, i) => {
+        x = BW.sys.quest.resolve(x);              // 직업별 전용 퀘스트는 내 직업 제목으로
         const cls = i < st.quest.idx ? 'done' : i === st.quest.idx ? 'now' : i <= st.quest.idx + 2 ? 'next' : 'hide';
         return `<li class="${cls}"><span>${cls === 'done' ? '✔' : cls === 'now' ? '▶' : '·'}</span>${x.id} ${cls === 'hide' ? '???' : esc(x.title)}</li>`;
       }).join('');
@@ -350,10 +395,14 @@
         ui.open('npc', { def, text: D.raid ? fill(st.lv >= 30 ? D.raid.hello : D.raid.low) : '원정대장 바르크다.', buttons: st.lv >= 30 ? [['openraid', '보스 원정', true], ['close', '닫기']] : [['openraid', '보스 정보 보기', true], ['close', '닫기']] });
       } else if (def.role === 'advance') {
         let text, buttons = [['close', '확인', true]];
-        if (BW.sys.char.canAdvance()) { text = D.advance.ready; buttons = [['advance', '전직한다!', true], ['close', '나중에']]; }
-        else if (st.adv >= 1) text = D.advance.maxed;
-        else text = D.advance.notYet;
+        const q = BW.sys.quest.current(), blk = BW.sys.char.advBlock(), na = BW.sys.char.nextAdv();
+        if (q && q.type === 'talk' && q.npc === def.id) text = D.advance.call || D.advance.maxed;          // 3차 전직의 부름
+        else if (blk === '') { text = na && na.tier >= 3 ? (D.advance.ready3 || D.advance.ready) : D.advance.ready; buttons = [['advance', '전직한다!', true], ['close', '나중에']]; }
+        else if (blk === 'quest') text = BW.sys.quest.isDone('Q21') ? D.advance.needQuest : D.advance.needTrial;
+        else if (blk === 'lv') text = st.adv >= 1 ? (D.advance.needLv3 || D.advance.maxed) : D.advance.notYet;
+        else text = D.advance.maxed;
         ui.open('npc', { def, text: fill(text), buttons });
+        BW.sys.quest.notify('talk', { npc: def.id });
       }
     }
   };

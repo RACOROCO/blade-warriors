@@ -45,6 +45,17 @@ BW.data.skillfx = {
     "t_basic": { "cast": "muzzle", "proj": "star", "spin": true, "trail": 1, "hit": "spark" },
     "t_lucky": { "cast": "muzzle", "proj": "star", "spin": true, "size": 1.2, "trail": 2, "hit": "sparkGold" },
     "t_haste": { "cast": "buffWind" },
-    "t_shadow": { "cast": "smoke", "proj": "star", "spin": true, "size": 1.35, "trail": 3, "shadow": true, "hit": "shadow", "shake": 0.003 }
+    "t_shadow": { "cast": "smoke", "proj": "star", "spin": true, "size": 1.35, "trail": 3, "shadow": true, "hit": "shadow", "shake": 0.003 },
+    // ---- 3차 스킬 (DIR-017): 기둥 연출은 world_t3.js가 fx 종류(blades·quake…)로 그린다 · 여기는 쓸 때·맞을 때 ----
+    "w_skyrend": { "cast": "whirl", "size": 1.6, "hit": "impact", "shake": 0.006, "flash": 0.12 },
+    "w_quake": { "cast": "uppercut", "size": 1.5, "hit": "impact", "shake": 0.008 },
+    "m_starfall": { "cast": "lightning", "size": 1.5, "hit": "nova", "shake": 0.005, "flash": 0.15 },
+    "m_vortex": { "cast": "tornado", "size": 1.5, "hit": "nova", "shake": 0.004 },
+    "a_rain": { "cast": "muzzle", "size": 1.4, "charge": true, "hit": "spark", "shake": 0.003 },
+    "a_skypierce": { "cast": "muzzle", "size": 1.7, "charge": true, "hit": "sparkGold", "shake": 0.006, "flash": 0.12 },
+    "p_surge": { "cast": "punch", "size": 1.6, "hit": "shock", "shake": 0.007 },
+    "p_depth": { "cast": "uppercut", "size": 1.5, "hit": "impact", "shake": 0.007 },
+    "t_brand": { "cast": "smoke", "size": 1.5, "hit": "shadow", "shake": 0.004 },
+    "t_bladerain": { "cast": "smoke", "size": 1.4, "hit": "shadow", "shake": 0.005 }
   }
 };

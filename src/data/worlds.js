@@ -17,13 +17,14 @@ BW.data.worlds = {
       "pins": { "village": [47, 62], "field1": [60, 74], "field2": [74.5, 62.7], "field3": [86.2, 39.3], "field4": [33.5, 48.7], "field5": [19.6, 71.3], "field6": [11.2, 34.7], "field7": [27.2, 21.3], "field8": [47, 23.3], "field9": [70, 15.3] }
     },
     {
-      "id": "world2", "name": "신규 세계관 (Lv 60+)", "en": "COMING SOON", "lv": [60, 80], "status": "planned",
-      "desc": "가티즈 월드 너머의 새 대륙. 2차 전직 이후 Lv 60 ~ 80 사냥터 · 보스 · 세계관 스토리가 들어갈 자리 (개발 예정 · 투두 T38)",
-      "maps": [], "pins": {}
+      "id": "abyss", "name": "심연 세계", "en": "THE ABYSS", "lv": [60, 100], "status": "open", "art": "abyss",
+      "desc": "하늘 신전 아래로 갈라진 땅속 세계. 지상에서 구멍으로 떨어져 수정 동굴을 지나, 보랏빛 균열을 건너, 공허의 왕좌에 닿는다 (3차 전직 · Lv 100)",
+      "maps": ["field10", "field11", "field12"],
+      "pins": { "field10": [22, 36], "field11": [52, 60], "field12": [80, 78] }
     },
     {
-      "id": "world3", "name": "신규 세계관 (Lv 80+)", "en": "COMING SOON", "lv": [80, 120], "status": "planned",
-      "desc": "만렙 120까지 이어질 마지막 세계관 (3·4차 전직과 함께 · 출시 후 로드맵)",
+      "id": "world3", "name": "신규 세계관 (Lv 100+)", "en": "COMING SOON", "lv": [100, 120], "status": "planned",
+      "desc": "만렙 120까지 이어질 마지막 세계관 (4차 전직과 함께 · 출시 후 로드맵)",
       "maps": [], "pins": {}
     }
   ]

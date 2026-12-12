@@ -42,7 +42,10 @@
       const sp = m.D.speed * (this.raid && this.raid.enraged ? this.raid.BB.enrage.speedMult : 1);
       if (m.D.minion) { m.setVelocityX(adx > 14 ? Math.sign(dx) * sp : 0); return; }
       if (t < (m.castUntil || 0)) { m.setVelocityX(0); return; }
-      m.setVelocityX(adx > 160 ? Math.sign(dx) * sp : 0);
+      // 거대 보스(폭 400+, 시련의 거신): 몸 절반 + 60px 앞에서 멈춘다 — 플레이어를 몸으로 덮어 버리지 않게 · 몸에 닿는 피해는 35%
+      const big = m.D.w >= 400;
+      if (big && m.atkMult == null) m.atkMult = 0.35;
+      m.setVelocityX(adx > (big ? m.D.w / 2 + 60 : 160) ? Math.sign(dx) * sp : 0);
     },
 
     raidDebuff(id) {
