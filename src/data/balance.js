@@ -105,6 +105,27 @@ BW.data.balance = {
 //   touchAlpha : 터치 버튼 투명도 선택지 [이름, 불투명도] — 메뉴(Esc)에서 고른다, 기본값은 touchAlphaDefault
   "mobile": { "maxWidth": 1760, "wideFrom": 1480, "uiScale": 1.2, "uiScaleNarrow": 1.1, "winScale": 1.1, "touchScale": 1.2,
     "touchAlpha": [["진하게", 1], ["보통", 0.75], ["연하게", 0.5], ["흐리게", 0.3]], "touchAlphaDefault": 0.75 },
+// 자동사냥 (T11 · 2026-12-14 · docs/auto-hunt-plan.md): AUTO 버튼 / T 키 = 풀오토 → 세미오토 → 매뉴얼 순환
+//   order      : 버튼을 누를 때 바뀌는 순서 · start = 새 캐릭터의 처음 모드
+//   modes      : 모드별로 하이퍼 스킬 · 해방(Space)을 자동으로 쓸지 (세미오토 = 큰 한 방은 유저가 직접)
+//   potion     : HP·MP가 이 비율 아래면 물약 (물약 칸 규칙 그대로) · potionGapMs = 물약 사이 최소 간격
+//   buffRenewSec : 버프가 이 초 안에 끝나면 미리 다시 건다 · buffNear = 이 거리(px) 안에 몬스터가 있을 때만 버프
+//   mpReserve  : MP가 이 비율 이하면 공격 스킬을 아끼고 기본 공격만 (하이퍼 · 버프는 예외)
+//   yieldSec   : 유저가 직접 이동·공격 키를 누르면 이 초 동안 자동사냥이 손을 뗀다
+//   sameFloorY : 발 높이 차이가 이 px 안이면 '같은 층' · floorCost = 다른 층 몬스터를 고를 때 붙는 거리 벌점(층당 px)
+//   jumpReach / airReach : 점프 한 번 / 2단 점프로 오를 수 있는 높이(px) — 발판 고르기용
+//   dashDist   : 표적이 이만큼(px) 넘게 떨어져 있으면 대시 · stuckJumpSec / stuckGiveUpSec / skipSec = 끼임 판정
+//   bigMobs    : 하이퍼 · 해방 · 키다운을 쓰는 최소 마릿수 (보스가 있으면 바로) · installMobs = 설치형 최소 마릿수
+//   lootRange  : 근처에 몬스터가 없을 때 이 거리 안의 아이템을 주우러 간다 · allowRaid = 보스 원정 안에서도 자동사냥
+  "autoHunt": {
+    "order": ["full", "semi", "manual"], "start": "manual",
+    "modes": { "full": { "hyper": true, "liberate": true }, "semi": { "hyper": false, "liberate": false } },
+    "potion": { "hp": 0.4, "mp": 0.25 }, "potionGapMs": 600,
+    "buffRenewSec": 3, "buffNear": 900, "mpReserve": 0.1, "yieldSec": 1.5,
+    "sameFloorY": 70, "floorCost": 600, "jumpReach": 125, "airReach": 230,
+    "dashDist": 600, "stuckJumpSec": 2.5, "stuckGiveUpSec": 4, "skipSec": 6,
+    "bigMobs": 3, "installMobs": 2, "channelMobs": 2, "lootRange": 420, "allowRaid": true
+  },
 // 마을 귀환 포털: 모든 사냥터 왼쪽 위에 자동 배치 (steps = 올라가는 발판 [x, 윗면y, 너비], 포털은 마지막 발판 위)
 //   땅(y 640) → 528 → 420 → 312 : 한 칸 108~112px = 점프 한 번(136px)으로 오를 수 있는 높이
   "homePortal": { "to": "village", "toX": 1100, "label": "⌂ 마을 귀환", "steps": [ [190, 528, 120], [60, 420, 120], [170, 312, 170] ], "x": 255 }

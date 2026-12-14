@@ -7,6 +7,7 @@
 // 2026-12-08 (DIR-005): 스탯창 = S, 물약 = 1·2번, 버프 스킬 = W (S를 스탯창이 쓰게 되어 이동), 펫 = P, 해방 = Space
 // 2026-12-09 (DIR-006): 맵 요약 접기/펴기 = 8 · NPC 대화 진행(주 버튼) = Tab · 훈장 창 = O
 // 2026-12-12 (DIR-017): 스킬 칸 6개 (A W D Q E R) → DIR-021: 8개 (+ F G) — 어떤 스킬을 어느 칸에 둘지는 스킬창(K)에서 고르고, 칸의 키도 바꿀 수 있다
+// 2026-12-14 (T11): 자동사냥 = T (누를 때마다 풀오토 → 세미오토 → 매뉴얼)
 // 이동기(1차 전직 후): 공중에서 ↑ 한 번 더 = 2단 점프(법사는 위로 텔레포트) · ←← / →→ 빠르게 두 번 또는 Shift = 대시(법사·도적은 순간이동)
 // =============================================================
 BW.data.keys = {
@@ -17,7 +18,7 @@ BW.data.keys = {
     "hpPotion": "Digit1", "mpPotion": "Digit2",
     "inven": "KeyI", "stat": "KeyS", "skill": "KeyK", "quest": "KeyL",
     "guide": "KeyH", "map": "KeyM", "pet": "KeyP", "liberate": "Space", "dash": "ShiftLeft", "close": "Escape",
-    "mapsum": "Digit8", "talk": "Tab", "medal": "KeyO"
+    "mapsum": "Digit8", "talk": "Tab", "medal": "KeyO", "auto": "KeyT"
   },
 // 알리미에 보여 줄 순서와 설명 (group으로 묶어 표시)
   "guide": [
@@ -37,6 +38,7 @@ BW.data.keys = {
     { "act": "skill7", "label": "스킬 7 (3차 설치형)", "group": "전투" },
     { "act": "skill8", "label": "스킬 8 (3차 하이퍼 · 쿨 20초)", "group": "전투" },
     { "act": "liberate", "label": "해방 (게이지 100%)", "group": "전투" },
+    { "act": "auto", "label": "자동사냥 (풀 → 세미 → 끔)", "group": "전투" },
     { "act": "hpPotion", "label": "HP 포션", "group": "물약" },
     { "act": "mpPotion", "label": "MP 포션", "group": "물약" },
     { "act": "inven", "label": "가방 · 장비", "group": "창" },

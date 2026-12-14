@@ -56,11 +56,11 @@
 
   // ---------- useSlot 가로채기: 3차 스킬(form 3종)만 여기서 처리 ----------
   const baseUse = P.useSlot;
-  P.useSlot = function (slot, fresh) {
-    const s = C().skillBySlot(slot);
+  P.useSlot = function (slot, fresh, sk) {
+    const s = sk || C().skillBySlot(slot);
     if (!s || !FORMS[s.form]) {
       if (this.ch && slot !== this.ch.slot) return;      // 키다운 중에는 다른 공격 금지
-      return baseUse.call(this, slot, fresh);
+      return baseUse.call(this, slot, fresh, sk);
     }
     const st = BW.state, t = now(), rt = C().runtime, lv = st.skills[s.id] || 0;
     if (s.form === 'channel' && this.ch && this.ch.s.id === s.id) { this.ch.heldAt = t; return; }   // 누르고 있는 중

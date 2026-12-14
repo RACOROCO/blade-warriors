@@ -406,8 +406,9 @@
     // ---------------------------------------------------------
     // 스킬 사용
     // ---------------------------------------------------------
-    useSlot(slot, fresh) {
-      const s = C().skillBySlot(slot); if (!s) return;
+    // sk: 칸 대신 스킬을 직접 지정 (자동사냥이 키 칸에 없는 스킬도 쓸 수 있게 · world_auto.js)
+    useSlot(slot, fresh, sk) {
+      const s = sk || C().skillBySlot(slot); if (!s) return;
       const st = BW.state, t = now(), rt = C().runtime;
       const lv = st.skills[s.id] || 0;
       if (s.maxLv > 0 && lv <= 0) {

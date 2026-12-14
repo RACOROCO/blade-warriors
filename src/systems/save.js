@@ -25,7 +25,10 @@
   // 예전 세이브를 새 규칙에 맞게 고친다 (값을 지우지 않고 '채우기·바꾸기'만 한다)
   function migrate(st) {
     if (!st) return st;
+    const hadAuto = !!(st.keybinds && 'auto' in st.keybinds);
     st.keybinds = Object.assign({}, BW.data.keys.defaults, st.keybinds || {});
+    // 자동사냥 키 T (T11 · 2026-12-14): 예전 캐릭터가 T를 이미 다른 동작에 쓰고 있으면 자동사냥 키는 비워 둔다 (AUTO 버튼으로는 계속 가능)
+    if (!hadAuto && Object.keys(st.keybinds).some(o => o !== 'auto' && st.keybinds[o] === st.keybinds.auto)) st.keybinds.auto = '';
     if ((st.ver || 1) < 2) {
       if (st.keybinds.jump === 'Space') st.keybinds.jump = 'ArrowUp';   // 점프 = ↑ (Space 삭제)
       if (!st.keybinds.map) st.keybinds.map = 'KeyM';

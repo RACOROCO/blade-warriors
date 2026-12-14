@@ -83,6 +83,7 @@
         <div class="hud-tr">
           <div class="tr-row">
             <div id="h-lib" class="libg" data-act="libinfo" title="해방 게이지 — 100%가 되면 Space"><div class="lg-fill"></div><b class="lg-t">해방</b><span class="lg-v">0%</span></div>
+            <button id="auto-btn" class="auto-btn" data-act="auto" title="자동사냥 (T) — 누를 때마다 풀오토 → 세미오토 → 매뉴얼"><b>AUTO</b><span id="h-auto">끔</span></button>
             <button id="perk-btn" class="perk-btn" data-act="perk" title="특전 수령 (관리자 · 카페 이벤트 · 오늘의 특전)">🎁 특전</button>
           </div>
           <div class="mm-box"><canvas id="h-mm" width="300" height="92"></canvas><span id="h-mmname" class="mm-n"></span></div>
@@ -127,6 +128,7 @@
       const act = b.dataset.act;
       if (['inven', 'stat', 'skill', 'quest', 'map', 'perk', 'pet', 'medal'].includes(act) && b.closest('#hud')) { ui.toggle(act); return; }
       if (act === 'libinfo') { ui.toggle('libinfo'); return; }
+      if (act === 'auto') { BW.sys.auto && BW.sys.auto.cycle(); return; }      // 자동사냥 모드 순환 (T11)
       if (act === 'qfold' || act === 'mapsum') { ui.hudFold && ui.hudFold(act); return; }
       if (act === 'guide') { guide.toggle(); return; }
       if (act === 'menu') { ui.toggle('menu'); return; }
@@ -180,7 +182,15 @@
       const st = BW.state; if (!st) return;
       $('#h-name').textContent = st.name;
       $('#h-job').textContent = BW.sys.char.jobTitle();
-      hud.quest(); hud.skills(); guide.render();
+      hud.quest(); hud.skills(); guide.render(); hud.auto();
+    },
+    // AUTO 버튼: 지금 모드 글자 + 색 (풀 = 금색 · 세미 = 하늘색 · 끔 = 회색) (T11)
+    auto() {
+      const el = $('#auto-btn'); if (!el || !BW.sys.auto) return;
+      const m = BW.sys.auto.mode();
+      el.dataset.mode = m;
+      $('#h-auto').textContent = BW.sys.auto.short(m);
+      el.title = `자동사냥: ${BW.sys.auto.label(m)} — ${BW.sys.input.keyName('auto')} 키 또는 눌러서 풀오토 → 세미오토 → 매뉴얼`;
     },
     quest() {
       const st = BW.state, q = BW.sys.quest.current();
@@ -419,6 +429,7 @@
     BW.bus.on('toast', ui.toast);
     BW.bus.on('log', ui.log);
     BW.bus.on('banner', ui.banner);
+    BW.bus.on('autoMode', () => { if (BW.state) hud.auto(); });
     BW.bus.on('stats', () => { if (!BW.state) return; hud.skills(); ui.rerender(); checkCp(); });
     BW.bus.on('bag', () => { if (!BW.state) return; hud.skills(); ui.rerender(); checkCp(); });
     BW.bus.on('quest', () => { if (!BW.state) return; hud.quest(); guide.render(); ui.rerender(['quest']); });
