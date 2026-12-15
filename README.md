@@ -1,12 +1,19 @@
 # 블레이드 워리어스 (Blade Warriors) — 실험 빌드
 
+## ⤓ 플레이 · 다운로드
+
+| 방법 | 경로 |
+|---|---|
+| **웹에서 바로 플레이** | **https://racoroco.github.io/blade-warriors/** |
+| **휴대폰 앱 설치** | 위 주소를 연 뒤 — 안드로이드 크롬: 메뉴 ⋮ → **앱 설치** (또는 홈 화면에 추가) · 아이폰 사파리: 공유 → **홈 화면에 추가** |
+| **PC 다운로드 (ZIP)** | [**blade-warriors-main.zip 받기**](https://github.com/RACOROCO/blade-warriors/archive/refs/heads/main.zip) → 압축을 풀고 `index.html` 더블클릭 (설치·빌드 필요 없음) |
+
+설치한 앱은 가로 전체화면으로 열립니다.
+
+## 게임 개요
+
 방치형 + 횡스크롤 RPG. 웹(PC)과 모바일 웹에서 바로 실행됩니다.
 1인 개발 프로젝트이며, 개발 과정을 패치노트로 공개합니다 → [CHANGELOG.md](CHANGELOG.md)
-
-## 실행 방법
-
-- **PC**: 저장소를 받은 뒤 `index.html`을 더블클릭 (설치·빌드 필요 없음)
-- **GitHub Pages**를 켜면 `https://<아이디>.github.io/<저장소>/` 주소로 바로 플레이할 수 있습니다
 
 ## 특징
 
